@@ -1,0 +1,105 @@
+# Final project status: TEAM 12
+
+**CUDA-Accelerated MRI Image Enhancement Pipeline Using Histogram Equalization, Gaussian Denoising, and Sobel Edge Detection**
+SBE 4030 – Applied Parallel Computing in Medical Fields · Cairo University – Faculty of Engineering · due Dec 17
+
+Members:
+* Ahmed Salah Gioshi Elshenawy
+* Ahmed Wael Shenif Mahmoud
+* Ahmed Hashem Ahmed Saleh
+* Mohamed El Sayed Abdelaziz El Sayed
+* Abdullah Mohamed Khalifa Mansour
+
+## 1. Summary
+All deliverables are implemented. The code was **compiled, executed and verified** on an NVIDIA RTX 4060, using the CuPy/NVRTC host driver. The step still outstanding is running the notebook on a **Google Colab GPU** (PyCUDA/NVCC host driver).
+
+## 2. Status legend
+| Status | Meaning |
+|---|---|
+| Verified | Executed and checked with recorded evidence |
+| Implemented | Written but not executed in this environment |
+| Pending | Not done yet |
+
+## 3. Deliverables
+| Deliverable | Location | Status |
+|---|---|---|
+| Sequential CPU implementation | `src/mri_enhance/cpu_reference.py` | Verified (tests vs NumPy/SciPy) |
+| CUDA kernels (10, own code) | `src/mri_enhance/kernels/*.cu` | Verified (exact match with CPU) |
+| Host pipeline, CuPy/NVRTC backend | `src/mri_enhance/gpu_backend.py`, `cuda_pipeline.py` | Verified on RTX 4060 |
+| Host pipeline, PyCUDA backend | same files | **Implemented**: needs `nvcc`, so it runs on Colab only |
+| Kernel configuration, algorithm explanation | notebook §§4–9, `docs/cuda_implementation.md`, `docs/algorithms.md` | Verified |
+| Timing analysis, figures, tables, speed-up discussion | `benchmarks/results/rtx4060_local/` | Verified (measured) |
+| Colab notebook ("Team 12 – …") | `notebooks/Team12_CUDA_MRI_Enhancement.ipynb` | Verified locally (`notebooks/executed/`, 43/43 cells, 0 errors); **Colab run pending** |
+| 10-minute presentation ("TEAM 12 – …") | `presentation/Team12_CUDA_MRI_Enhancement_Presentation.pptx` | Verified (16 slides, schema-validated, notes ≈ 8.7 min) |
+| Q&A preparation, task tracker, docs | `docs/` | Verified |
+
+## 4. Test results (latest run, 2026-12-10)
+`python -m pytest tests` → **433 passed** (CPU vs NumPy/SciPy, GPU vs CPU exact for all kernel variants, block sizes, pipeline orders and 13 test images). Benchmark run: **51/51** CPU/GPU comparisons exact, max abs error 0.
+
+## 5. Key measured results (RTX 4060 vs one i5-12400F core)
+| Size | CPU ms | GPU kernels ms | GPU end-to-end ms | Speed-up kernels / end-to-end |
+|---|---|---|---|---|
+| 256² | 0.643 | 0.083 | 0.128 | 7.8× / 5.0× |
+| 1024² | 11.48 | 0.127 | 0.464 | 90.2× / 24.7× |
+| 2048² | 46.82 | 0.414 | 1.342 | 113.1× / 34.9× |
+| 4096² | 185.43 | 1.880 | 6.033 | 98.6× / 30.7× |
+
+Other measured results:
+* Privatised histogram is 51× faster than global atomics.
+* Separable Gaussian is fastest at ≥ 1024². The shared tile is not faster than the global-memory version.
+* Transfers are 67–72 % of end-to-end time at ≥ 1024².
+
+## 6. Remaining GPU-dependent tasks (team)
+1. Open the notebook in Colab, set *Runtime → Change runtime type → GPU*, then *Run all*. Expected: the setup cell installs PyCUDA; a backend line shows `PyCUDA`; correctness shows all `exact = True`.
+2. Download `team12_results.zip` (last cell). Optionally rebuild the deck with Colab numbers:
+   `python scripts/build_presentation.py --results <unzipped results dir>`
+3. Save the executed Colab notebook (*File → Download .ipynb*) for submission.
+4. Rehearse the talk (`presentation/speaker_notes.md`, Q&A in `docs/qa_preparation.md`).
+
+If PyCUDA fails to build on Colab, the backend automatically falls back to CuPy, which is preinstalled on Colab. The kernels are unchanged.
+
+## 7. Known limitations
+See `docs/optimization_and_results.md#limitations`:
+* display-GPU timing noise;
+* single-thread CPU baseline by design;
+* 2-D slices only;
+* not a clinical tool.
+
+## 8. Open points for the team
+* One member's name is spelled "Ahmed Salah Gioushy Abdel Fattah Elshenawy" in the original team list but "Ahmed Salah Gioshi Elshenawy" in the project brief. The repo uses the latter (`src/mri_enhance/config.py`, used by notebook and deck). Change it there and rebuild if needed.
+* Student IDs and emails were not provided and were not invented.
+* Member roles in `docs/task_tracker.md` are a proposed split. Adjust them if the team divided the work differently.
+
+## 9. Reproduction commands
+```bash
+bash scripts/setup.sh
+bash scripts/run_tests.sh
+bash scripts/run_benchmarks.sh --tag <gpu-name>
+python scripts/build_notebook.py
+python scripts/build_presentation.py --results benchmarks/results/<gpu-name>
+```
+
+## 10. Repository and commits
+* Repository: https://github.com/ahmed-el4enawy/cuda-mri-enhancement, branch `main`.
+* Commits: 29 new commits on top of the initial commit `f92212a` (28 project commits plus this status commit):
+
+| Area | Commits |
+|---|---|
+| Configuration, data and CPU reference | 5 |
+| CUDA kernels | 4 |
+| GPU backend and pipeline | 2 |
+| Metrics | 1 |
+| Tests | 2 |
+| Benchmark, analysis and plots | 4 |
+| Scripts | 1 |
+| Results | 1 |
+| Notebook | 2 |
+| Presentation | 2 |
+| Documentation | 4 |
+| Status | 1 |
+
+* Conventional Commit messages; no force-push; remote history was fast-forwarded only.
+* Excluded from git: raw IXI volumes (`data/raw/`), caches, notebook run artefacts.
+
+## 11. Push status
+Pushed to `origin/main` with a fast-forward (`f92212a..8003001`, confirmed by git). This status file is pushed as a follow-up commit.
