@@ -1,0 +1,49 @@
+# Q&A preparation: Team 12
+
+Short answers for the presentation discussion. Numbers are from the RTX 4060 reference run. Quote the Colab numbers instead if they are shown.
+
+**Why these three algorithms?**
+They form a classic enhancement chain: contrast (HE), noise (Gaussian), structure (Sobel). They also cover three different parallel patterns: atomic scatter plus scan, stencil, and stencil plus reduction.
+
+**How do you know the GPU results are correct?**
+The CPU code is checked against NumPy/SciPy. The GPU is checked against the CPU with **exact equality** for every kernel variant, block size, pipeline order and 13 test images, including 1×1, odd sizes, constant and binary images. 433 pytest tests pass. Exactness is possible because all arithmetic is integer (binomial Gaussian, integer LUT) or identical float32 operations (Sobel normalisation).
+
+**Is the CPU baseline fair?**
+Yes. It is compiled (Numba `@njit`) and single-threaded, with the same algorithm. Interpreted Python would have inflated the speed-up by about 100×. We also report end-to-end speed-up including transfers.
+
+**Why is the speed-up small at 256×256?**
+65,536 threads is only 1.8× the 36,864 threads the GPU can hold, so each kernel takes microseconds, which is comparable to its launch cost. The 10 launches + 2 memsets dominate. That gives 7.8× (kernels) and 5.0× (end-to-end).
+
+**Why does the speed-up drop from 2048² to 4096²?**
+The kernel time grows slightly faster than the pixel count (113× → 99×). The separable intermediate and stage images exceed the 24 MB L2, so more traffic goes to DRAM. Run-to-run variation on a display GPU also matters at this scale.
+
+**Why wasn't the shared-memory Gaussian faster?**
+Modern GPUs cache global loads in L1/L2, so the reuse that tiling provides is already supplied by hardware. The tile still performs 25 loads per pixel, plus halo loads and a barrier. The separable version reduces the *number* of loads (25 → 10) and was fastest at ≥ 1024². Lesson: measure, don't assume.
+
+**What is the biggest bottleneck?**
+PCIe transfers: 67–72 % of end-to-end time at ≥ 1024². The fix is to keep data on the GPU (done) and to overlap copies with computation using CUDA streams across slices (future work).
+
+**How does the histogram avoid race conditions?**
+`atomicAdd`. The global version suffers contention because 39 % of pixels are background in one bin. The privatised version counts in shared memory per block, then merges with ≤ 256 global atomics per block, and is 51× faster.
+
+**How is the CDF computed in parallel?**
+A Hillis–Steele inclusive scan in one 256-thread block. It takes 8 steps with double-buffered shared memory and a `__syncthreads()` per step. The work is tiny (256 values), so a single block is enough.
+
+**Which block size is best and why?**
+256 threads (16×16 or 32×8). With 8×8 a warp spans 4 rows, which hurts coalescing. 32×32 = 1024 threads lets only one block fit per SM (1536 threads), giving occupancy 0.67.
+
+**Does the order of HE and Gaussian matter?**
+Yes. HE amplifies background noise. On our 3 IXI slices, HE → Gaussian left less background variation (std 21–26 vs 26–38) and a higher tissue/background edge ratio. That is why HE runs first by default. The order is configurable.
+
+**Did you use library functions instead of your own kernels?**
+No. All 10 kernels are our own CUDA C. PyCUDA or CuPy is used only to compile, allocate, copy, launch and time.
+
+**PyCUDA vs CuPy, why two backends?**
+The kernels are identical. PyCUDA/NVCC is used on Colab. CuPy/NVRTC is used on our Windows machine, which has no `nvcc`. The backend runs a self-test kernel and falls back automatically.
+
+**What would you do next?**
+* CUDA streams over a volume of slices to hide transfers.
+* Fuse Sobel normalisation with the next consumer.
+* 3-D filters.
+* Adaptive HE (CLAHE).
+* Real-time display.
