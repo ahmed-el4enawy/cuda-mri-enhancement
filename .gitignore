@@ -1,0 +1,30 @@
+# Python / Numba caches
+__pycache__/
+*.py[cod]
+*.nbi
+*.nbc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Environments
+.venv/
+venv/
+
+# Original IXI volumes (re-downloadable by streaming; keep the repo small)
+data/raw/
+data/user/
+
+# Notebook run artefacts
+/cuda_kernels/
+/results/
+/team12_results.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Notebook run artefacts when executed from notebooks/
+notebooks/cuda_kernels/
+notebooks/results/
+notebooks/team12_results.zip
