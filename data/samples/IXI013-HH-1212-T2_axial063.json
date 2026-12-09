@@ -1,0 +1,28 @@
+{
+  "source_file": "IXI013-HH-1212-T2.nii.gz",
+  "volume_shape": [
+    256,
+    256,
+    116
+  ],
+  "volume_dtype": "int16",
+  "orientation": "LAS",
+  "voxel_size_mm": [
+    0.8984,
+    0.8984,
+    1.2
+  ],
+  "slice_index": 63,
+  "raw_min": 0.0,
+  "raw_max": 1320.5875244140625,
+  "scale_low": 0.0,
+  "scale_high": 1161.5814208984375,
+  "high_percentile": 99.5,
+  "slice_shape": [
+    256,
+    256
+  ],
+  "slice_dtype": "uint8",
+  "modality": "T2",
+  "license": "CC BY-SA 3.0 - IXI dataset, https://brain-development.org/ixi-dataset/"
+}
