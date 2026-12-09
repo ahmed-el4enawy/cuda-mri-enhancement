@@ -1,0 +1,52 @@
+image,gaussian_variant,stage,max_abs_error,mean_abs_error,rmse,psnr_db,differing_pixels,exact
+IXI002-Guys-0828-T2_axial071,global,equalize,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,global,gaussian,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,global,sobel,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,global,final,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,shared,equalize,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,shared,gaussian,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,shared,sobel,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,shared,final,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,separable,equalize,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,separable,gaussian,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,separable,sobel,0.0,0.0,0.0,inf,0,True
+IXI002-Guys-0828-T2_axial071,separable,final,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,global,equalize,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,global,gaussian,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,global,sobel,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,global,final,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,shared,equalize,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,shared,gaussian,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,shared,sobel,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,shared,final,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,separable,equalize,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,separable,gaussian,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,separable,sobel,0.0,0.0,0.0,inf,0,True
+IXI012-HH-1211-T2_axial061,separable,final,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,global,equalize,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,global,gaussian,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,global,sobel,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,global,final,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,shared,equalize,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,shared,gaussian,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,shared,sobel,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,shared,final,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,separable,equalize,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,separable,gaussian,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,separable,sobel,0.0,0.0,0.0,inf,0,True
+IXI013-HH-1212-T2_axial063,separable,final,0.0,0.0,0.0,inf,0,True
+resampled 256x256,-,gaussian (shared),0.0,0.0,0.0,inf,0,True
+resampled 256x256,-,sobel,0.0,0.0,0.0,inf,0,True
+resampled 256x256,-,equalization,0.0,0.0,0.0,inf,0,True
+resampled 512x512,-,gaussian (shared),0.0,0.0,0.0,inf,0,True
+resampled 512x512,-,sobel,0.0,0.0,0.0,inf,0,True
+resampled 512x512,-,equalization,0.0,0.0,0.0,inf,0,True
+resampled 1024x1024,-,gaussian (shared),0.0,0.0,0.0,inf,0,True
+resampled 1024x1024,-,sobel,0.0,0.0,0.0,inf,0,True
+resampled 1024x1024,-,equalization,0.0,0.0,0.0,inf,0,True
+resampled 2048x2048,-,gaussian (shared),0.0,0.0,0.0,inf,0,True
+resampled 2048x2048,-,sobel,0.0,0.0,0.0,inf,0,True
+resampled 2048x2048,-,equalization,0.0,0.0,0.0,inf,0,True
+resampled 4096x4096,-,gaussian (shared),0.0,0.0,0.0,inf,0,True
+resampled 4096x4096,-,sobel,0.0,0.0,0.0,inf,0,True
+resampled 4096x4096,-,equalization,0.0,0.0,0.0,inf,0,True
