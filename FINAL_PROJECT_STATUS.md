@@ -29,11 +29,11 @@ All deliverables are implemented. The code was **compiled, executed and verified
 | Host pipeline, PyCUDA backend | same files | **Implemented**: needs `nvcc`, so it runs on Colab only |
 | Kernel configuration, algorithm explanation | notebook §§4–9, `docs/cuda_implementation.md`, `docs/algorithms.md` | Verified |
 | Timing analysis, figures, tables, speed-up discussion | `benchmarks/results/rtx4060_local/` | Verified (measured) |
-| Colab notebook ("Team 12 – …") | `notebooks/Team12_CUDA_MRI_Enhancement.ipynb` | Verified locally (`notebooks/executed/`, 43/43 cells, 0 errors); **Colab run pending** |
+| Colab notebook ("Team 12 – …") | `notebooks/Team12_CUDA_MRI_Enhancement.ipynb` | Verified locally (`notebooks/executed/`, re-executed 2026-12-16: 43/43 cells, 0 errors, 308/308 CPU-vs-GPU comparisons exact); **Colab run pending** |
 | 10-minute presentation ("TEAM 12 – …") | `presentation/Team12_CUDA_MRI_Enhancement_Presentation.pptx` | Verified (16 slides, schema-validated, notes ≈ 8.7 min) |
 | Q&A preparation, task tracker, docs | `docs/` | Verified |
 
-## 4. Test results (latest run, 2026-12-10)
+## 4. Test results (latest run, 2026-12-16, in a freshly built virtual environment)
 `python -m pytest tests` → **433 passed** (CPU vs NumPy/SciPy, GPU vs CPU exact for all kernel variants, block sizes, pipeline orders and 13 test images). Benchmark run: **51/51** CPU/GPU comparisons exact, max abs error 0.
 
 ## 5. Key measured results (RTX 4060 vs one i5-12400F core)
@@ -58,19 +58,26 @@ Other measured results:
 
 If PyCUDA fails to build on Colab, the backend automatically falls back to CuPy, which is preinstalled on Colab. The kernels are unchanged.
 
-## 7. Known limitations
+## 7. Pre-submission review (2026-12-16)
+* Re-checked every number in `docs/` and `README.md` against the saved CSV/JSON results. All matched.
+* Removed library versions that were not recorded in `metadata.json` (they could not be verified).
+* Hardened the **PyCUDA path** (not executable here): kernel attributes are read through the driver enum, with fallbacks. Device attributes tolerate missing enums. The Colab setup cell now puts `nvcc` on PATH, refreshes import caches after installing PyCUDA, and prints a message if it falls back to CuPy.
+* Rebuilt and re-executed the notebook after these changes.
+* The executed notebook regenerates its own benchmark run, so its timings differ slightly from the reference run in `benchmarks/results/rtx4060_local/` that the README and deck quote (this is expected timing variability).
+
+## 8. Known limitations
 See `docs/optimization_and_results.md#limitations`:
 * display-GPU timing noise;
 * single-thread CPU baseline by design;
 * 2-D slices only;
 * not a clinical tool.
 
-## 8. Open points for the team
+## 9. Open points for the team
 * One member's name is spelled "Ahmed Salah Gioushy Abdel Fattah Elshenawy" in the original team list but "Ahmed Salah Gioshi Elshenawy" in the project brief. The repo uses the latter (`src/mri_enhance/config.py`, used by notebook and deck). Change it there and rebuild if needed.
 * Student IDs and emails were not provided and were not invented.
 * Member roles in `docs/task_tracker.md` are a proposed split. Adjust them if the team divided the work differently.
 
-## 9. Reproduction commands
+## 10. Reproduction commands
 ```bash
 bash scripts/setup.sh
 bash scripts/run_tests.sh
@@ -79,9 +86,11 @@ python scripts/build_notebook.py
 python scripts/build_presentation.py --results benchmarks/results/<gpu-name>
 ```
 
-## 10. Repository and commits
+## 11. Repository and commits
 * Repository: https://github.com/ahmed-el4enawy/cuda-mri-enhancement, branch `main`.
-* Commits: 29 new commits on top of the initial commit `f92212a` (28 project commits plus this status commit):
+* Commits: 29 on top of the initial commit `f92212a` (28 project commits plus the status commit), then the review commits listed below the table.
+
+First 29 commits:
 
 | Area | Commits |
 |---|---|
@@ -98,8 +107,10 @@ python scripts/build_presentation.py --results benchmarks/results/<gpu-name>
 | Documentation | 4 |
 | Status | 1 |
 
+Review commits: `fix(gpu)` PyCUDA robustness, `fix(notebook)` Colab setup + regenerated notebook, `docs(notebook)` re-executed evidence, `docs` methodology and status.
+
 * Conventional Commit messages; no force-push; remote history was fast-forwarded only.
 * Excluded from git: raw IXI volumes (`data/raw/`), caches, notebook run artefacts.
 
-## 11. Push status
-Pushed to `origin/main` with a fast-forward (`f92212a..8003001`, confirmed by git). This status file is pushed as a follow-up commit.
+## 12. Push status
+Fast-forward pushes to `origin/main`, confirmed by git. The first push was `f92212a..8003001`, the status commit made it `aea9ae6`, and the review commits were pushed after (see `git log`).
