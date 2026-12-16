@@ -97,13 +97,25 @@ class PyCudaBackend:
         # stays IEEE-exact and matches the CPU reference.
         return self._SourceModule(source, no_extern_c=True, options=["-O3"])
 
+    def _fn_attr(self, fn, enum_name, prop_name):
+        """Read a function attribute via the driver enum (portable across PyCUDA
+        versions), falling back to the Python property, then to 0."""
+        try:
+            return int(fn.get_attribute(getattr(self.cuda.function_attribute, enum_name)))
+        except Exception:
+            try:
+                return int(getattr(fn, prop_name))
+            except Exception:
+                return 0
+
     def get_kernel(self, module, name):
         fn = module.get_function(name)
         attrs = {
-            "num_regs": fn.num_regs,
-            "shared_size_bytes": fn.shared_size_bytes,
-            "local_size_bytes": fn.local_size_bytes,
-            "max_threads_per_block": fn.max_threads_per_block,
+            "num_regs": self._fn_attr(fn, "NUM_REGS", "num_regs"),
+            "shared_size_bytes": self._fn_attr(fn, "SHARED_SIZE_BYTES", "shared_size_bytes"),
+            "local_size_bytes": self._fn_attr(fn, "LOCAL_SIZE_BYTES", "local_size_bytes"),
+            "max_threads_per_block": self._fn_attr(fn, "MAX_THREADS_PER_BLOCK",
+                                                   "max_threads_per_block"),
         }
         return KernelHandle(name, fn, attrs)
 
@@ -164,6 +176,11 @@ class PyCudaBackend:
         d = self.device
         a = d.get_attributes()
         A = cuda.device_attribute
+
+        def attr(name, default=0):
+            """Device attribute by enum name; `default` if this PyCUDA/CUDA lacks it."""
+            enum = getattr(A, name, None)
+            return a.get(enum, default) if enum is not None else default
         cc = d.compute_capability()
         drv = cuda.get_driver_version()
         info = {
@@ -171,19 +188,18 @@ class PyCudaBackend:
             "gpu_name": d.name(),
             "compute_capability": f"{cc[0]}.{cc[1]}",
             "total_memory_gb": round(d.total_memory() / 1024 ** 3, 2),
-            "multiprocessors": a[A.MULTIPROCESSOR_COUNT],
-            "warp_size": a[A.WARP_SIZE],
-            "max_threads_per_block": a[A.MAX_THREADS_PER_BLOCK],
-            "max_threads_per_sm": a[A.MAX_THREADS_PER_MULTIPROCESSOR],
-            "max_shared_mem_per_block_kb": a[A.MAX_SHARED_MEMORY_PER_BLOCK] / 1024,
-            "max_shared_mem_per_sm_kb": a.get(A.MAX_SHARED_MEMORY_PER_MULTIPROCESSOR, 0) / 1024,
-            "registers_per_sm": a.get(A.MAX_REGISTERS_PER_MULTIPROCESSOR, 0),
-            "max_blocks_per_sm": (a.get(A.MAX_BLOCKS_PER_MULTIPROCESSOR, 0)
-                                  if hasattr(A, "MAX_BLOCKS_PER_MULTIPROCESSOR") else 0),
-            "clock_mhz": a[A.CLOCK_RATE] / 1000,
-            "memory_clock_mhz": a[A.MEMORY_CLOCK_RATE] / 1000,
-            "memory_bus_width_bits": a[A.GLOBAL_MEMORY_BUS_WIDTH],
-            "l2_cache_kb": a.get(A.L2_CACHE_SIZE, 0) / 1024,
+            "multiprocessors": attr("MULTIPROCESSOR_COUNT"),
+            "warp_size": attr("WARP_SIZE", 32),
+            "max_threads_per_block": attr("MAX_THREADS_PER_BLOCK"),
+            "max_threads_per_sm": attr("MAX_THREADS_PER_MULTIPROCESSOR"),
+            "max_shared_mem_per_block_kb": attr("MAX_SHARED_MEMORY_PER_BLOCK") / 1024,
+            "max_shared_mem_per_sm_kb": attr("MAX_SHARED_MEMORY_PER_MULTIPROCESSOR") / 1024,
+            "registers_per_sm": attr("MAX_REGISTERS_PER_MULTIPROCESSOR"),
+            "max_blocks_per_sm": attr("MAX_BLOCKS_PER_MULTIPROCESSOR"),
+            "clock_mhz": attr("CLOCK_RATE") / 1000,
+            "memory_clock_mhz": attr("MEMORY_CLOCK_RATE") / 1000,
+            "memory_bus_width_bits": attr("GLOBAL_MEMORY_BUS_WIDTH"),
+            "l2_cache_kb": attr("L2_CACHE_SIZE") / 1024,
             "driver_cuda_version": f"{drv // 1000}.{(drv % 1000) // 10}",
             "toolkit_cuda_version": ".".join(str(v) for v in cuda.get_version()),
             "compiler": _nvcc_version() or "nvcc (version unavailable)",
