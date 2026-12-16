@@ -9,13 +9,13 @@ They form a classic enhancement chain: contrast (HE), noise (Gaussian), structur
 The CPU code is checked against NumPy/SciPy. The GPU is checked against the CPU with **exact equality** for every kernel variant, block size, pipeline order and 13 test images, including 1×1, odd sizes, constant and binary images. 433 pytest tests pass. Exactness is possible because all arithmetic is integer (binomial Gaussian, integer LUT) or identical float32 operations (Sobel normalisation).
 
 **Is the CPU baseline fair?**
-Yes. It is compiled (Numba `@njit`) and single-threaded, with the same algorithm. Interpreted Python would have inflated the speed-up by about 100×. We also report end-to-end speed-up including transfers.
+Yes. It is compiled (Numba `@njit`) and single-threaded, with the same algorithm. An interpreted Python loop would be far slower and exaggerate the speed-up. We also report end-to-end speed-up including transfers.
 
 **Why is the speed-up small at 256×256?**
 65,536 threads is only 1.8× the 36,864 threads the GPU can hold, so each kernel takes microseconds, which is comparable to its launch cost. The 10 launches + 2 memsets dominate. That gives 7.8× (kernels) and 5.0× (end-to-end).
 
 **Why does the speed-up drop from 2048² to 4096²?**
-The kernel time grows slightly faster than the pixel count (113× → 99×). The separable intermediate and stage images exceed the 24 MB L2, so more traffic goes to DRAM. Run-to-run variation on a display GPU also matters at this scale.
+The kernel time grows slightly faster than the pixel count (113× → 99×). Likely cause (not separately measured): the working set exceeds the 24 MB L2, so more traffic goes to DRAM; run-to-run variation on a display GPU also matters at this scale.
 
 **Why wasn't the shared-memory Gaussian faster?**
 Modern GPUs cache global loads in L1/L2, so the reuse that tiling provides is already supplied by hardware. The tile still performs 25 loads per pixel, plus halo loads and a barrier. The separable version reduces the *number* of loads (25 → 10) and was fastest at ≥ 1024². Lesson: measure, don't assume.

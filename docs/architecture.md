@@ -27,7 +27,7 @@
 |---|---|
 | One source of truth, notebook generated from `src/` | The Colab notebook must be self-contained, but two hand-maintained copies would drift. `build_notebook.py` inlines the tested modules verbatim (only package-relative imports are removed) and writes the kernels with `%%writefile`. |
 | Integer arithmetic everywhere (binomial Gaussian, integer LUT) | Lets CPU and GPU be compared with **exact equality**. Any difference is a bug, not rounding. |
-| Numba for the sequential baseline | Compiled single-thread loops are a fair baseline. Interpreted Python would inflate the speed-up by about 100×. |
+| Numba for the sequential baseline | Compiled single-thread loops are a fair baseline. An interpreted Python loop would be far slower and exaggerate the speed-up. |
 | Two host drivers, same kernels | PyCUDA is the course tool, used on Colab. CuPy/NVRTC lets the identical `.cu` code run on machines without `nvcc` (our Windows RTX 4060 workstation). `get_backend()` self-tests a kernel before use. |
 | Device-resident pipeline | Intermediates never leave the GPU: 2 PCIe transfers per slice instead of 6. |
 | Buffers allocated once per size | `cudaMalloc` is a one-off cost and is kept out of timed regions. |
