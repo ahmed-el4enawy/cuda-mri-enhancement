@@ -6,9 +6,9 @@
 | GPU | NVIDIA GeForce RTX 4060 (Ada, CC 8.9), 24 SMs, 8 GB, 1536 threads/SM, 24 MB L2, nominal peak ≈ 272 GB/s |
 | CPU | Intel Core i5-12400F, 12 logical cores. The baseline uses **1 thread** |
 | OS | Windows 11 (reported as "Windows 10" by Python), NVIDIA driver 621.47 (CUDA 13.5 UMD) |
-| CUDA host driver | CuPy 14.2 `RawModule`, NVRTC 12.9 (no CUDA toolkit or nvcc installed on this machine) |
-| CPU compiler | Numba 0.68.1 (`@njit`, no `parallel`, no `fastmath`) |
-| Python | 3.11.5, NumPy 2.4 |
+| CUDA host driver | CuPy `RawModule`, compiled with NVRTC 12.9 (no CUDA toolkit or nvcc installed on this machine) |
+| CPU compiler | Numba (`@njit`, no `parallel`, no `fastmath`) |
+| Python | 3.11.5 (exact package versions: `pip freeze` of the environment; `requirements.txt` gives the minimum versions) |
 
 The Colab notebook uses PyCUDA + NVCC. The **kernels are identical**; only the host driver and compiler front-end differ.
 
