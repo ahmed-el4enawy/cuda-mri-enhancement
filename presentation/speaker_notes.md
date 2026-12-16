@@ -1,6 +1,6 @@
 # TEAM 12 – Speaker notes (10-minute presentation)
 
-Generated from `Team12_CUDA_MRI_Enhancement_Presentation.pptx`; numbers come from `benchmarks\results\rtx4060_local`.
+Generated from `Team12_CUDA_MRI_Enhancement_Presentation.pptx`; numbers come from `benchmarks/results/rtx4060_local`.
 
 Total: 1211 words, about 8.7 minutes at 140 words per minute.
 

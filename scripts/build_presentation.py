@@ -458,8 +458,8 @@ def build(results, out_path):
             "            out[y, x] = (acc + 128) >> 8")
     code_lines = [ln.replace(" ", "\u00a0") for ln in code.split("\n")]   # keep indentation
     text(s, M + 0.25, 2.1, 6.0, 3.3, code_lines, size=12, color=WHITE, font="Courier New", spacing=0)
-    text(s, M, 5.7, 6.4, 0.9, "Compiled loops give a fair baseline: interpreted Python would make the GPU look "
-                              "about 100× better than it really is.", size=13, color=INK2)
+    text(s, M, 5.7, 6.4, 0.9, "Compiled loops give a fair baseline: an interpreted Python loop would be far slower "
+                              "and exaggerate the GPU speed-up.", size=13, color=INK2)
     ctab = []
     for op_, impl, label in [("histogram", "CPU sequential", "Histogram"), ("equalization", "CPU sequential", "Histogram equalization"),
                              ("gaussian", "CPU sequential (direct 5x5)", "Gaussian, direct (25 MAC/px)"),
@@ -598,7 +598,7 @@ def build(results, out_path):
     table(s, M, 1.95, 7.6, etab, col_w=[1.6, 6.0], size=12, row_h=0.41)
     exact = int(corr["exact"].sum())
     stat = [(f"{n_pass}", "automated tests passed" + (f" ({n_fail} failed)" if n_fail else "")),
-            (f"{exact}/{len(corr)}", "pipeline outputs on real slices identical"),
+            (f"{exact}/{len(corr)}", "CPU-vs-GPU stage outputs identical"),
             ("0", "max |CPU − GPU| over all comparisons")]
     for i, (big_t, lab) in enumerate(stat):
         y = 1.95 + i * 1.5
@@ -622,7 +622,7 @@ def build(results, out_path):
     a = oe[oe["order"].str.startswith("HE")]
     b = oe[oe["order"].str.startswith("Gaussian")]
     text(s, M, 6.55, W - 2 * M, 0.45,
-         f"HE stretches contrast but also amplifies background noise. Background std of the enhanced image: "
+         f"HE stretches contrast but also amplifies background noise. Background noise (std, lower is better): "
          f"HE→Gauss {a['enhanced_background_std'].mean():.1f} vs Gauss→HE {b['enhanced_background_std'].mean():.1f} (mean of 3 slices).",
          size=12, color=INK2)
     footer(s, n)
@@ -784,12 +784,12 @@ def build(results, out_path):
     # ---------------------------------------------------------- 15. bottlenecks
     s = new()
     title(s, "Bottlenecks and technical discussion", "Measured, not assumed")
-    bt = [("PCIe transfers", f"{P.loc[[x for x in sizes if x >= 1024], 'transfer_fraction'].mean() * 100:.0f} % of GPU end-to-end time for ≥ 1024²; "
+    bt = [("PCIe transfers", f"{P.loc[[x for x in sizes if x >= 1024], 'transfer_fraction'].min() * 100:.0f}–{P.loc[[x for x in sizes if x >= 1024], 'transfer_fraction'].max() * 100:.0f} % of GPU end-to-end time for ≥ 1024²; "
                              f"pinned memory: {tr[(tr['size'] == big) & (tr['host_memory'] == 'pageable') & (tr['direction'] == 'H2D')]['bandwidth_gbs'].iloc[0]:.1f} → "
                              f"{tr[(tr['size'] == big) & (tr['host_memory'] == 'pinned') & (tr['direction'] == 'H2D')]['bandwidth_gbs'].iloc[0]:.1f} GB/s"),
           ("Memory instructions, not FLOPs", f"Gaussian global uses {ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA global')]['effective_bw_gbs'].iloc[0]:.0f} of "
-                                              f"~{info.get('peak_bandwidth_gbs', 0):.0f} GB/s: load-issue bound; separable becomes DRAM-bound once its "
-                                              f"{big * big * 2 / 2 ** 20:.0f} MB intermediate exceeds the {info['l2_cache_kb'] / 1024:.0f} MB L2"),
+                                              f"~{info.get('peak_bandwidth_gbs', 0):.0f} GB/s (load-issue bound); separable turns DRAM-bound as its "
+                                              f"{big * big * 2 / 2 ** 20:.0f} MB buffer exceeds the {info['l2_cache_kb'] / 1024:.0f} MB L2"),
           ("Atomic contention", f"{float(hc[hc['image'] == mri]['largest_bin_fraction'].iloc[0]) * 100:.0f} % of MRI pixels are in one bin; "
                                 "fixed by shared-memory privatization"),
           ("Small images", f"{sizes[0]}² = {sizes[0] ** 2:,} threads ≈ {sizes[0] ** 2 / (info['multiprocessors'] * info['max_threads_per_sm']):.1f}× resident capacity: "
