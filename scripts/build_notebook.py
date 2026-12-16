@@ -127,9 +127,22 @@ warnings.filterwarnings("ignore", message="CUDA path could not be detected")
 def pip_install(*pkgs):
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", *pkgs], check=False)
 
+# PyCUDA needs `nvcc` both to build and to compile kernels at run time. Colab ships the
+# CUDA toolkit in /usr/local/cuda but does not always put it on PATH.
+for cuda_home in ("/usr/local/cuda", "/usr/local/cuda-12", "/usr/local/cuda-12.8"):
+    if os.path.exists(os.path.join(cuda_home, "bin", "nvcc")):
+        os.environ["CUDA_HOME"] = cuda_home
+        if os.path.join(cuda_home, "bin") not in os.environ["PATH"]:
+            os.environ["PATH"] += os.pathsep + os.path.join(cuda_home, "bin")
+        break
+
 if IN_COLAB and importlib.util.find_spec("pycuda") is None:
     print("Installing PyCUDA (builds against Colab's CUDA toolkit, ~1-2 min) ...")
     pip_install("pycuda")
+    importlib.invalidate_caches()
+    if importlib.util.find_spec("pycuda") is None:
+        print("PyCUDA could not be installed - the notebook will use the CuPy/NVRTC driver instead "
+              "(same CUDA kernels).")
 for mod, pkg in [("nibabel", "nibabel"), ("numba", "numba"), ("pandas", "pandas")]:
     if importlib.util.find_spec(mod) is None:
         pip_install(pkg)
