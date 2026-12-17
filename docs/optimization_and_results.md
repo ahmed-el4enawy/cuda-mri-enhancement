@@ -28,7 +28,7 @@ The GPU output matched the CPU output exactly at every size (`matches_cpu = True
 1. **PCIe transfers:** about 69 % of end-to-end time for large images. Remedy: overlap copies with computation using streams over a volume of slices.
 2. **Memory instructions and traffic in the stencils.** Sobel is the heaviest stage at 4096² (0.825 of 1.880 ms) because it writes and re-reads a 4-byte |G|² per pixel.
 3. **Atomic contention** (removed by privatisation).
-4. **Launch overhead** for images ≤ 512², where 10 launches + 2 memsets take as long as the work itself.
+4. **Launch overhead** for images ≤ 512², where 6 kernel launches + 2 memsets take as long as the work itself.
 
 ## Limitations
 * The reference GPU also drives the desktop display, so sub-millisecond timings vary by ±10–20 % between runs.

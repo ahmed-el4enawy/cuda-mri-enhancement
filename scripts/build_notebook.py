@@ -420,7 +420,7 @@ if (x >= W || y >= H) return;                 // guard: last blocks overhang the
 | Registers | per thread | accumulators, gradients |
 
 * **Synchronisation:** `__syncthreads()` (block barrier) between phases that communicate through shared memory; **atomics** (`atomicAdd`, `atomicMax`) for many-writer updates; kernels on the same stream run in order, so no host synchronisation is needed between pipeline stages.
-* **Host ↔ device transfers:** the pipeline uploads the slice **once**, runs all ten kernel launches on device-resident buffers, and downloads **once**.
+* **Host ↔ device transfers:** the pipeline uploads the slice **once**, runs all six kernel launches (default: shared-memory Gaussian) on device-resident buffers, and downloads **once**.
 
 The CUDA C sources are written to `cuda_kernels/*.cu` by the next cells and then compiled at run time.
 """)
@@ -467,7 +467,7 @@ bufs = enh.buffers(2048, 2048)
 print(f"Device memory for one 2048x2048 pipeline: {bufs.nbytes / 2**20:.1f} MiB")
 ''')
 code(r'''
-# First complete GPU run on the real slice: one upload, 10 kernel launches, one download.
+# First complete GPU run on the real slice: one upload, 6 kernel launches (+2 memsets), one download.
 gpu_outputs, gpu_t = enh.run_pipeline(BASE_IMG)
 display(pd.DataFrame([gpu_t]).round(4))
 print("GPU final output identical to CPU:", np.array_equal(gpu_outputs["final"], cpu_outputs["final"]))

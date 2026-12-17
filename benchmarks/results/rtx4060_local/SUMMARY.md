@@ -41,7 +41,7 @@ CPU reference: Numba @njit, single thread, no fastmath. Repeats: CPU 7, GPU 50 (
 * Pipeline speed-up (kernels only) grows from 7.8x at 256x256 to 113.1x (max) / 98.6x at 4096x4096.
 * End-to-end speed-up including PCIe transfers: 5.0x at 256x256 and 30.7x at 4096x4096; the GPU was faster than the sequential CPU end-to-end at every size tested.
 * Transfers (H2D + D2H) take 67% of the GPU end-to-end time at 4096x4096 (vs 35% at 256x256): once the image is large, moving it over PCIe costs more than processing it.
-* From 256x256 to 512x512 the pixel count grows 4x but GPU kernel time changes only 0.74x (0.083 -> 0.061 ms): small images cannot fill the GPU, so a large part of the time is fixed launch overhead (10 kernel launches + 2 memsets per pipeline run).
+* From 256x256 to 512x512 the pixel count grows 4x but GPU kernel time changes only 0.74x (0.083 -> 0.061 ms): small images cannot fill the GPU, so a large part of the time is fixed launch overhead (6 kernel launches + 2 memsets per pipeline run).
 * CPU time scales ~linearly with pixels (256x pixels -> 288x time).
 * Gaussian @ 256x256: fastest = shared (0.0124 ms); shared-memory tiles are about as fast as the global-memory baseline (0.0124 vs 0.0124 ms); separable = 0.0173 ms.
 * Gaussian @ 512x512: fastest = global (0.0172 ms); shared-memory tiles are 12% slower than the global-memory baseline (0.0193 vs 0.0172 ms); separable = 0.0266 ms.
@@ -61,7 +61,7 @@ CPU reference: Numba @njit, single thread, no fastmath. Repeats: CPU 7, GPU 50 (
 
 ## Discussion (generated)
 
-**Speed-up and scalability.** The sequential CPU time grows linearly with the number of pixels (0.64 ms at 256² → 185.4 ms at 4096²). The GPU kernel time grows much more slowly than the pixel count for the smallest images (0.083 ms at 256², 0.061 ms at 512², for 4× more pixels). A 256² image provides 65,536 threads, only 1.8× the 36,864 threads this GPU keeps resident, so each kernel finishes in microseconds, comparable to its launch cost. The 10 launches and 2 memsets of the pipeline then dominate. Once the GPU is saturated (≥ 1024²) the kernel speed-up settles at 90–113× and the GPU time also grows linearly with the image size.
+**Speed-up and scalability.** The sequential CPU time grows linearly with the number of pixels (0.64 ms at 256² → 185.4 ms at 4096²). The GPU kernel time grows much more slowly than the pixel count for the smallest images (0.083 ms at 256², 0.061 ms at 512², for 4× more pixels). A 256² image provides 65,536 threads, only 1.8× the 36,864 threads this GPU keeps resident, so each kernel finishes in microseconds, comparable to its launch cost. The 6 kernel launches and 2 memsets of the pipeline then dominate. Once the GPU is saturated (≥ 1024²) the kernel speed-up settles at 90–113× and the GPU time also grows linearly with the image size.
 
 **Kernel time vs end-to-end time.** Including PCIe copies, the speed-up is 5.0–34.9× instead of 7.8–113.1×. For images ≥ 1024², H2D + D2H take 67–72 % of the GPU end-to-end time. Moving a byte over PCIe (~10–13 GB/s) costs more than the few operations performed on it. This is why the pipeline keeps every intermediate on the device (2 transfers instead of 6 for three separate stage calls). Page-locked (pinned) host memory raises H2D bandwidth from 10.2 to 12.8 GB/s at 4096². Overlapping the copy of slice k+1 with the computation of slice k (CUDA streams) would hide most of the remaining transfer time for a whole volume.
 

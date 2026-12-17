@@ -12,7 +12,7 @@ The CPU code is checked against NumPy/SciPy. The GPU is checked against the CPU 
 Yes. It is compiled (Numba `@njit`) and single-threaded, with the same algorithm. An interpreted Python loop would be far slower and exaggerate the speed-up. We also report end-to-end speed-up including transfers.
 
 **Why is the speed-up small at 256×256?**
-65,536 threads is only 1.8× the 36,864 threads the GPU can hold, so each kernel takes microseconds, which is comparable to its launch cost. The 10 launches + 2 memsets dominate. That gives 7.8× (kernels) and 5.0× (end-to-end).
+65,536 threads is only 1.8× the 36,864 threads the GPU can hold, so each kernel takes microseconds, which is comparable to its launch cost. The 6 kernel launches + 2 memsets dominate. That gives 7.8× (kernels) and 5.0× (end-to-end).
 
 **Why does the speed-up drop from 2048² to 4096²?**
 The kernel time grows slightly faster than the pixel count (113× → 99×). Likely cause (not separately measured): the working set exceeds the 24 MB L2, so more traffic goes to DRAM; run-to-run variation on a display GPU also matters at this scale.
