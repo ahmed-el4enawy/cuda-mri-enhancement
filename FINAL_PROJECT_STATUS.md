@@ -65,6 +65,8 @@ If PyCUDA fails to build on Colab, the backend automatically falls back to CuPy,
 * Rebuilt and re-executed the notebook after these changes.
 * Presentation review: removed an unmeasured "about 100×" claim, replaced the averaged transfer share with the measured 67–72 % range, relabelled the correctness card to what the 51 comparisons cover, fixed a text overflow on slide 15, and rebuilt the deck (schema validation passed; speaker notes ≈ 8.7 min). No PowerPoint or LibreOffice was available, so slides were checked from their content and geometry, not by eye: open the deck once in PowerPoint before presenting.
 * Presentation redesign (2026-12-17): cream/teal theme with dark cover and conclusion, white cards, section breadcrumb tags that follow the 9 required presentation topics, key-message bar, chart cards. Rebuilt with `python scripts/build_presentation.py --tests 433` (the build now stops with an error if the test count cannot be determined, instead of printing 0).
+* Correction found in the final deck review: the pipeline launches **6 kernels + 2 memsets** (default shared-memory Gaussian), not 10; the library has 10 kernels in total. Fixed in the deck, docs, generated text and notebook source. In `SUMMARY.md` and the executed notebook only these sentences were patched (no measured value changed); the notebook will be re-executed on Colab.
+* Deck now has 17 slides (agenda added) and ships as `.pptx` + `.pdf` in `presentation/` (PDF exported by LibreOffice).
 * The executed notebook regenerates its own benchmark run, so its timings differ slightly from the reference run in `benchmarks/results/rtx4060_local/` that the README and deck quote (this is expected timing variability).
 
 ## 8. Known limitations
