@@ -1,8 +1,8 @@
 # TEAM 12 – Speaker notes (10-minute presentation)
 
-Generated from `Team12_CUDA_MRI_Enhancement_Presentation.pptx`; numbers come from `benchmarks/results/rtx4060_local`.
+Generated from `Team12_CUDA_MRI_Enhancement_Presentation.pptx`; numbers come from `benchmarks/results/colab_t4`.
 
-Total: 1253 words, about 8.9 minutes at 140 words per minute.
+Total: 1270 words, about 9.1 minutes at 140 words per minute.
 
 ## Slide 1: TEAM 12 – CUDA-Accelerated MRI Image Enhancement Pipeline
 
@@ -80,25 +80,25 @@ These are real outputs from the GPU: the original slice and its histogram, the e
 
 *~33 s*
 
-This is the main result, on a log scale. The CPU time grows linearly with the image. The GPU kernel time is almost flat for small images, because there is not enough work to fill the GPU, and then grows linearly too. At 4096 squared the whole pipeline takes 185 milliseconds on one CPU core and 1.88 milliseconds of GPU kernel time. The orange line includes the PCIe transfers, and that gap is the next point.
+This is the main result, on a log scale. The CPU time grows linearly with the image. The GPU kernel time is almost flat for small images, because there is not enough work to fill the GPU, and then grows linearly too. At 4096 squared the whole pipeline takes 387 milliseconds on one CPU core and 3.19 milliseconds of GPU kernel time. The orange line includes the PCIe transfers, and that gap is the next point.
 
 ## Slide 14: Speed-up, scalability and where the GPU time goes
 
 *~32 s*
 
-On the left, the speed-up. Counting only kernels, it grows from 8 times at 256 squared to about 113 times once the GPU is saturated. Including the transfers, it is 5 to 35 times. The right chart shows why: for large images the two PCIe copies, in amber, take about 67 percent of the GPU time. Moving the image costs more than processing it, which is why we keep the whole pipeline on the device.
+On the left, the speed-up. Counting only kernels, it grows from 14 times at 256 squared to about 132 times once the GPU is saturated. Including the transfers, it is 9 to 37 times. The right chart shows why: for large images the two PCIe copies, in amber, take about 69 percent of the GPU time. Moving the image costs more than processing it, which is why we keep the whole pipeline on the device.
 
-## Slide 15: Optimization results: what helped and what did not
+## Slide 15: Optimization results: what helped most
 
-*~45 s*
+*~50 s*
 
-Three findings. Left: for the Gaussian, the separable version is fastest for large images, but the shared-memory tiled version is not faster than the plain global-memory version. Modern GPUs already cache those overlapping reads in L1 and L2, and the global kernel uses only about 20 percent of the DRAM bandwidth, so it is limited by the number of load instructions, which is exactly what the separable version reduces. Middle: privatizing the histogram removes atomic contention and is about 51 times faster on the MRI slice. Right: blocks of 256 threads are best; 32 by 32 lowers occupancy and 8 by 8 hurts coalescing.
+Three findings. Left: for the Gaussian, the separable version is fastest for large images, and the shared-memory tiled version is 9 percent faster than the plain global-memory version, a modest gain because the hardware cache already captures part of that reuse. The global kernel uses only about 9 percent of the DRAM bandwidth, so it is limited by the number of load instructions, which is exactly what the separable version reduces. Middle: privatizing the histogram removes atomic contention and is about 15 times faster on the MRI slice. Right: the fastest block shapes were 32x8 and the slowest 32x32, 8x8; all configurations reach full theoretical occupancy on this GPU, so the differences come from memory access patterns.
 
 ## Slide 16: Bottlenecks and technical discussion
 
-*~34 s*
+*~36 s*
 
-To summarise the bottlenecks, in order. First, PCIe transfers dominate end-to-end time for large images; pinned memory helps, and CUDA streams could overlap copies with computation. Second, the stencil kernels are limited by memory instructions rather than arithmetic, which explains why separability helped and tiling did not. Third, atomic contention in the histogram, which privatization fixed. Fourth, small images do not have enough parallel work, so launch overhead dominates. In every size we tested, the GPU was still faster end-to-end.
+To summarise the bottlenecks, in order. First, PCIe transfers dominate end-to-end time for large images; pinned memory helps, and CUDA streams could overlap copies with computation. Second, the stencil kernels are limited by memory instructions rather than arithmetic, which is why cutting the number of loads (the separable filter) helped most. Third, atomic contention in the histogram, which privatization fixed. Fourth, small images do not have enough parallel work, so launch overhead dominates. In every size we tested, the GPU was still faster end-to-end.
 
 ## Slide 17: Conclusion
 
