@@ -1,6 +1,6 @@
 # Optimisation and results
 
-All numbers in this file come from `benchmarks/results/rtx4060_local/` (RTX 4060 vs a single i5-12400F core, median of 50 GPU / 7 CPU runs). The full generated discussion is in [SUMMARY.md](../benchmarks/results/rtx4060_local/SUMMARY.md). A Colab run produces the same tables for its GPU.
+The tables below come from `benchmarks/results/rtx4060_local/` (RTX 4060 vs a single i5-12400F core, median of 50 GPU / 7 CPU runs). The section *Second GPU: Colab Tesla T4* gives the submission run from `benchmarks/results/colab_t4/` and the differences between the two GPUs. The full generated discussion is in [SUMMARY.md](../benchmarks/results/rtx4060_local/SUMMARY.md). A Colab run produces the same tables for its GPU.
 
 ## Full pipeline (HE → Gaussian (shared) → Sobel)
 | Size | CPU ms | GPU kernels ms | GPU end-to-end ms | Speed-up kernels | Speed-up end-to-end | Transfers share |
@@ -36,4 +36,22 @@ The GPU output matched the CPU output exactly at every size (`matches_cpu = True
 * 2-D slices only: no 3-D volumes, no multi-slice streaming.
 * Images larger than 256² are bicubic resamples of real slices (the workload changes, the content does not).
 * Visual quality is assessed by simple region statistics (background std, edge ratio), not by radiologists. The pipeline is a teaching example, **not a clinical tool**.
-* The PyCUDA/NVCC path (Colab) shares the exact kernels but was not executed on the development machine (no `nvcc` there). See `FINAL_PROJECT_STATUS.md`.
+* The two runs use different host drivers (PyCUDA + NVCC on Colab, CuPy + NVRTC locally) with identical kernels. Colab GPUs are shared, so absolute timings vary between sessions.
+
+## Second GPU: Colab Tesla T4 (PyCUDA + NVCC 13.0)
+Executed in the Colab notebook (40 SMs, 4 MB L2, 320 GB/s peak, Xeon 2.0 GHz single thread; 308/308 CPU-vs-GPU comparisons exact). Full tables and figures: `benchmarks/results/colab_t4/`.
+
+| Size | CPU ms | GPU kernels ms | GPU end-to-end ms | Speed-up kernels | Speed-up end-to-end | Transfers share |
+|---|---|---|---|---|---|---|
+| 256² | 1.52 | 0.110 | 0.173 | 13.8× | 8.8× | 36 % |
+| 1024² | 21.45 | 0.169 | 0.820 | 127.2× | 26.2× | 79 % |
+| 2048² | 86.91 | 0.656 | 2.571 | 132.5× | 33.8× | 74 % |
+| 4096² | 387.09 | 3.187 | 10.444 | 121.4× | 37.1× | 69 % |
+
+What differs between the two GPUs (all measured):
+* **Shared-memory tiled Gaussian:** 3–13 % *faster* than the global kernel on the T4 (4 MB L2), but 4–12 % *slower* on the RTX 4060 (24 MB L2). With a small cache, the tile's explicit reuse pays off. With a large cache, the hardware already provides it. This is the main reason we report both runs.
+* **Separable Gaussian:** fastest at ≥ 1024² on both (1.25–1.40× vs global on the T4).
+* **Histogram privatization:** 15× faster than global atomics on the T4 (1.922 vs 0.129 ms), 51× on the RTX 4060.
+* **Block size:** 32×8 (256 threads) was best for every kernel on the T4. Theoretical occupancy is 1.0 for all configurations on the T4 (1024 threads/SM), unlike the RTX 4060, where 32×32 lowers it to 0.67.
+* **PCIe:** pinned memory 12.0 vs 4.8 GB/s pageable on the T4.
+* **Speed-up:** higher on the T4 because Colab's CPU is about 2× slower than the i5-12400F, while the GPU time is also longer. Compare each GPU with its own CPU, not across machines.

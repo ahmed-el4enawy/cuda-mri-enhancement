@@ -1,6 +1,6 @@
 # Q&A preparation: Team 12
 
-Short answers for the presentation discussion. Numbers are from the RTX 4060 reference run. Quote the Colab numbers instead if they are shown.
+Short answers for the presentation discussion. The slides show the Colab Tesla T4 run (numbers below marked T4); the RTX 4060 run is the second dataset.
 
 **Why these three algorithms?**
 They form a classic enhancement chain: contrast (HE), noise (Gaussian), structure (Sobel). They also cover three different parallel patterns: atomic scatter plus scan, stencil, and stencil plus reduction.
@@ -12,16 +12,16 @@ The CPU code is checked against NumPy/SciPy. The GPU is checked against the CPU 
 Yes. It is compiled (Numba `@njit`) and single-threaded, with the same algorithm. An interpreted Python loop would be far slower and exaggerate the speed-up. We also report end-to-end speed-up including transfers.
 
 **Why is the speed-up small at 256×256?**
-65,536 threads is only 1.8× the 36,864 threads the GPU can hold, so each kernel takes microseconds, which is comparable to its launch cost. The 6 kernel launches + 2 memsets dominate. That gives 7.8× (kernels) and 5.0× (end-to-end).
+65,536 threads is only 1.6× the 40,960 threads the T4 can hold (1.8× on the RTX 4060), so each kernel takes microseconds, which is comparable to its launch cost. The 6 kernel launches + 2 memsets dominate. That gives 13.8× (kernels) and 8.8× (end-to-end) on the T4 (RTX 4060: 7.8× and 5.0×).
 
 **Why does the speed-up drop from 2048² to 4096²?**
-The kernel time grows slightly faster than the pixel count (113× → 99×). Likely cause (not separately measured): the working set exceeds the 24 MB L2, so more traffic goes to DRAM; run-to-run variation on a display GPU also matters at this scale.
+The kernel time grows slightly faster than the pixel count (T4: 132× → 121×; RTX 4060: 113× → 99×). Likely cause (not separately measured): the working set exceeds the 24 MB L2, so more traffic goes to DRAM; run-to-run variation on a display GPU also matters at this scale.
 
-**Why wasn't the shared-memory Gaussian faster?**
-Modern GPUs cache global loads in L1/L2, so the reuse that tiling provides is already supplied by hardware. The tile still performs 25 loads per pixel, plus halo loads and a barrier. The separable version reduces the *number* of loads (25 → 10) and was fastest at ≥ 1024². Lesson: measure, don't assume.
+**Did the shared-memory Gaussian help?**
+It depends on the GPU, and we measured both. On the Colab T4 (4 MB L2) the tiled kernel was 3–13 % faster than the plain global-memory kernel. On our RTX 4060 (24 MB L2) it was 4–12 % slower, because modern caches already provide the reuse and the tile adds halo loads and a barrier. The separable version reduces the *number* of loads (25 → 10) and was fastest at ≥ 1024² on both. Lesson: measure, don't assume.
 
 **What is the biggest bottleneck?**
-PCIe transfers: 67–72 % of end-to-end time at ≥ 1024². The fix is to keep data on the GPU (done) and to overlap copies with computation using CUDA streams across slices (future work).
+PCIe transfers: 69–79 % (T4) and 67–72 % (RTX 4060) of end-to-end time at ≥ 1024². The fix is to keep data on the GPU (done) and to overlap copies with computation using CUDA streams across slices (future work).
 
 **How does the histogram avoid race conditions?**
 `atomicAdd`. The global version suffers contention because 39 % of pixels are background in one bin. The privatised version counts in shared memory per block, then merges with ≤ 256 global atomics per block, and is 51× faster.
@@ -30,7 +30,7 @@ PCIe transfers: 67–72 % of end-to-end time at ≥ 1024². The fix is to keep d
 A Hillis–Steele inclusive scan in one 256-thread block. It takes 8 steps with double-buffered shared memory and a `__syncthreads()` per step. The work is tiny (256 values), so a single block is enough.
 
 **Which block size is best and why?**
-256 threads (16×16 or 32×8). With 8×8 a warp spans 4 rows, which hurts coalescing. 32×32 = 1024 threads lets only one block fit per SM (1536 threads), giving occupancy 0.67.
+256 threads (32×8 on the T4; 16×16 or 32×8 on the RTX 4060). With 8×8 a warp spans 4 rows, which hurts coalescing. On the RTX 4060, 32×32 = 1024 threads lets only one block fit per SM (1536 threads), giving occupancy 0.67; on the T4 (1024 threads/SM) occupancy stays 1.0.
 
 **Does the order of HE and Gaussian matter?**
 Yes. HE amplifies background noise. On our 3 IXI slices, HE → Gaussian left less background variation (std 21–26 vs 26–38) and a higher tissue/background edge ratio. That is why HE runs first by default. The order is configurable.

@@ -35,9 +35,9 @@ Both produce **bit-identical** output: every stage uses integer arithmetic, exce
 | Deliverable | Path |
 |---|---|
 | Google Colab notebook (submission) | [notebooks/Team12_CUDA_MRI_Enhancement.ipynb](notebooks/Team12_CUDA_MRI_Enhancement.ipynb) |
-| Notebook executed end-to-end (evidence, RTX 4060) | [notebooks/executed/](notebooks/executed/) |
-| 10-minute presentation + speaker notes | [presentation/](presentation/) |
-| Measured results, figures, generated summary | [benchmarks/results/rtx4060_local/](benchmarks/results/rtx4060_local/) ([SUMMARY.md](benchmarks/results/rtx4060_local/SUMMARY.md)) |
+| Notebook executed end-to-end (evidence: Colab T4 and local RTX 4060) | [notebooks/executed/](notebooks/executed/) |
+| 10-minute presentation (.pptx + .pdf) + speaker notes | [presentation/](presentation/) |
+| Measured results and figures | [benchmarks/results/colab_t4/](benchmarks/results/colab_t4/) (Colab), [benchmarks/results/rtx4060_local/](benchmarks/results/rtx4060_local/) (local) |
 | Project status and submission checklist | [FINAL_PROJECT_STATUS.md](FINAL_PROJECT_STATUS.md) |
 
 ## Technologies
@@ -80,9 +80,20 @@ The GPU pipeline uploads once, runs all kernels on device-resident buffers and d
 
 `433` pytest cases pass on the RTX 4060 (CPU vs independent NumPy/SciPy references; every kernel, variant and block shape vs CPU on 13 image types, including 1×1, non-square, non-multiples of the block size, constant, low/high-contrast, noisy and sharp-step images, plus a real IXI slice). See [tests/](tests/).
 
-## Results (reference run: RTX 4060 vs i5-12400F single thread)
+## Results
 
-Measured by `benchmarks/run_benchmarks.py` (medians, GPU 50 runs / CPU 7 runs). Full tables: [SUMMARY.md](benchmarks/results/rtx4060_local/SUMMARY.md).
+Measured by the notebook / `benchmarks/run_benchmarks.py` (medians; GPU 50 runs, CPU 7 runs; CPU = one core, sequential). Every GPU output equals the CPU output exactly.
+
+**Google Colab: Tesla T4, PyCUDA + NVCC 13.0 (submission run)**, 2 vCPU Xeon @ 2.0 GHz, 308/308 comparisons exact. Full results: [benchmarks/results/colab_t4/](benchmarks/results/colab_t4/), executed notebook: [notebooks/executed/](notebooks/executed/).
+
+| Image | CPU pipeline | GPU kernels | GPU end-to-end | Speed-up (kernels) | Speed-up (end-to-end) | Transfers share |
+|---|---|---|---|---|---|---|
+| 256² | 1.52 ms | 0.110 ms | 0.173 ms | 13.8× | 8.8× | 36 % |
+| 1024² | 21.45 ms | 0.169 ms | 0.820 ms | 127.2× | 26.2× | 79 % |
+| 2048² | 86.91 ms | 0.656 ms | 2.571 ms | 132.5× | 33.8× | 74 % |
+| 4096² | 387.09 ms | 3.187 ms | 10.444 ms | 121.4× | 37.1× | 69 % |
+
+**Local: GeForce RTX 4060, CuPy/NVRTC 12.9**, i5-12400F single core, 51/51 comparisons exact. Full results: [benchmarks/results/rtx4060_local/](benchmarks/results/rtx4060_local/) ([SUMMARY.md](benchmarks/results/rtx4060_local/SUMMARY.md)).
 
 | Image | CPU pipeline | GPU kernels | GPU end-to-end | Speed-up (kernels) | Speed-up (end-to-end) | Transfers share |
 |---|---|---|---|---|---|---|
@@ -91,9 +102,9 @@ Measured by `benchmarks/run_benchmarks.py` (medians, GPU 50 runs / CPU 7 runs). 
 | 2048² | 46.82 ms | 0.414 ms | 1.342 ms | 113.1× | 34.9× | 69 % |
 | 4096² | 185.43 ms | 1.880 ms | 6.033 ms | 98.6× | 30.7× | 67 % |
 
-Key findings: (1) for large images **PCIe transfers dominate** the GPU end-to-end time; (2) shared-memory **privatization** made the histogram ~51× faster by removing atomic contention on the MRI background; (3) the **separable** Gaussian was the fastest variant ≥ 1024², while the **shared-memory tiled** Gaussian was *not* faster than the cached global-memory version on this GPU, an evidence-based negative result explained in [docs/optimization_and_results.md](docs/optimization_and_results.md); (4) 256-thread blocks (16×16, 32×8) were best.
+Key findings (both GPUs): (1) for large images **PCIe transfers dominate** the GPU end-to-end time (67–79 % at ≥ 1024²); (2) shared-memory **privatization** made the histogram 15× (T4) and 51× (RTX 4060) faster by removing atomic contention on the MRI background; (3) the **separable** Gaussian was the fastest variant at ≥ 1024²; (4) **shared-memory tiling depends on the GPU**: 3–13 % *faster* than the cached global kernel on the T4, but 4–12 % *slower* on the RTX 4060, whose larger L2 cache already captures the reuse (see [docs/optimization_and_results.md](docs/optimization_and_results.md)); (5) 256-thread blocks (32×8, 16×16) were best.
 
-Sub-millisecond timings vary by roughly ±10–20 % between runs because the RTX 4060 also drives the desktop display. Results on Colab will differ in absolute value; the notebook regenerates every number and its discussion from its own run.
+Sub-millisecond timings vary by roughly ±10–20 % between runs (the RTX 4060 also drives the desktop display; Colab GPUs are shared). The notebook regenerates every number and its discussion from its own run. The presentation in [presentation/](presentation/) (`.pptx` and `.pdf`) shows the Colab T4 run.
 
 ## Repository structure
 ```

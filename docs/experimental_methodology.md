@@ -10,7 +10,15 @@
 | CPU compiler | Numba (`@njit`, no `parallel`, no `fastmath`) |
 | Python | 3.11.5 (exact package versions: `pip freeze` of the environment; `requirements.txt` gives the minimum versions) |
 
-The Colab notebook uses PyCUDA + NVCC. The **kernels are identical**; only the host driver and compiler front-end differ.
+### Second platform: Google Colab (`benchmarks/results/colab_t4/metadata.json`)
+| Item | Value |
+|---|---|
+| GPU | Tesla T4 (Turing, CC 7.5), 40 SMs, 15 GB, 1024 threads/SM, 4 MB L2, nominal peak ≈ 320 GB/s |
+| CPU | Intel Xeon @ 2.00 GHz, 2 logical cores. The baseline uses **1 thread** |
+| CUDA host driver | PyCUDA + NVCC (CUDA 13.0, V13.0.88), driver CUDA 13.0 |
+| Python | 3.13 (Numba 0.64, NumPy 2.4) |
+
+The Colab notebook uses PyCUDA + NVCC; the local run uses CuPy + NVRTC. The **kernels are identical**; only the host driver and compiler front-end differ. The same repeats, warm-up and statistics apply to both runs.
 
 ## Procedure
 * **Workloads:** IXI slice 256² (native) and bicubic resamples at 512², 1024², 2048², 4096².
