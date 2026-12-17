@@ -142,6 +142,7 @@ def arrow(slide, x1, y1, x2, y2, color=INK2, width=2.0):
 
 
 SECTION_TAGS = {
+    "What we will show": "AGENDA",
     "Why accelerate MRI enhancement?": "IDEA",
     "Data: IXI brain MRI dataset (T2-weighted)": "DATA",
     "Integrated enhancement pipeline": "OVERVIEW",
@@ -149,12 +150,12 @@ SECTION_TAGS = {
     "Sequential CPU implementation": "SEQUENTIAL METHOD",
     "CUDA implementation: one thread per pixel": "CUDA METHOD",
     "Kernel configuration and memory model": "KERNEL CONFIGURATION",
-    "Optimisation techniques": "CUDA METHOD  ·  OPTIMISATION",
+    "Optimization techniques": "CUDA METHOD  ·  OPTIMISATION",
     "Experimental setup and correctness": "EXPERIMENTS",
     "Visual results on a real MRI slice": "RESULTS",
     "Results: CPU vs GPU execution time": "RESULTS",
     "Speed-up, scalability and where the GPU time goes": "ANALYSIS",
-    "Optimisation results: what helped and what did not": "ANALYSIS",
+    "Optimization results: what helped and what did not": "ANALYSIS",
     "Bottlenecks and technical discussion": "ANALYSIS",
     "Conclusion": "CONCLUSION",
 }
@@ -391,7 +392,8 @@ def build(results, out_path, tests=None):
     s = new(dark=True)
     rect(s, 10.75, 5.35, 1.95, 1.95, fill=TEAL, shape=MSO_SHAPE.OVAL, name="Decor circle")
     rect(s, 10.35, 6.7, 0.26, 0.26, fill=AMBER, shape=MSO_SHAPE.OVAL, name="Decor dot")
-    text(s, M, 0.9, 9.0, 0.4, f"{INSTITUTION}  ·  {COURSE}".upper(), size=11, bold=True, color=MINT, spc=100)
+    text(s, M, 0.82, 8.2, 0.55, [INSTITUTION.upper(), COURSE.upper()], size=11, bold=True, color=MINT, spc=100,
+         spacing=2)
     text(s, M, 1.45, 8.3, 1.9, "TEAM 12 – CUDA-Accelerated MRI Image Enhancement Pipeline",
          size=38, bold=True, font=HEAD, color=WHITE, name="Title")
     rect(s, M, 3.0, 1.1, 0.06, fill=AMBER, shape=MSO_SHAPE.RECTANGLE, name="Title rule")
@@ -406,10 +408,36 @@ def build(results, out_path, tests=None):
              "We wrote each algorithm twice, once as a sequential CPU program and once as our own CUDA kernels, "
              "checked that both give identical images, and measured where the speed-up comes from and where it is lost.")
 
-    # ---------------------------------------------------------- 2. motivation
+    # ---------------------------------------------------------- 2. agenda
+    s = new()
+    title(s, "What we will show", "Follows the nine points of the project statement")
+    plan = [("1", "Idea", "Why enhance MRI slices on a GPU", "slide 3"),
+            ("2", "Data", "IXI brain MRI, T2-weighted", "slide 4"),
+            ("3", "Pipeline and algorithms", "Equalization, Gaussian, Sobel", "slides 5–6"),
+            ("4", "Sequential CPU method", "One thread, compiled loops", "slide 7"),
+            ("5", "CUDA method and kernel configuration", "Grid, block, memory model", "slides 8–10"),
+            ("6", "Experiments and correctness", "Setup, tests, visual results", "slides 11–12"),
+            ("7", "Results", "CPU vs GPU timing", "slide 13"),
+            ("8", "Analysis", "Speed-up, scalability, bottlenecks", "slides 14–16"),
+            ("9", "Conclusion", "What we learned, what is next", "slide 17")]
+    cw, chh, gx, gy = 3.9, 1.38, 0.2, 0.17
+    for i, (b_, h1, body, ref) in enumerate(plan):
+        x_ = M + (i % 3) * (cw + gx)
+        y_ = 1.95 + (i // 3) * (chh + gy)
+        rect(s, x_, y_, cw, chh)
+        badge(s, x_ + 0.2, y_ + 0.2, b_, fill=AMBER if i == 6 else TEAL, d=0.4, size=13)
+        text(s, x_ + 0.75, y_ + 0.14, cw - 0.9, 0.55, h1, size=15, bold=True, anchor=MSO_ANCHOR.MIDDLE)
+        text(s, x_ + 0.25, y_ + 0.78, cw - 0.5, 0.3, body, size=12, color=INK2)
+        text(s, x_ + 0.25, y_ + 1.04, cw - 0.5, 0.26, ref.upper(), size=9, bold=True, color=TEAL, spc=100)
+    footer(s, n)
+    notes(s, "Here is the plan. It follows the points of the project statement: the idea and the data, the sequential and the "
+             "CUDA methods with the kernel configuration, the algorithms, the experiments and results, the analysis of speed-up and "
+             "bottlenecks, and the conclusion.")
+
+    # ---------------------------------------------------------- 3. motivation
     s = new()
     title(s, "Why accelerate MRI enhancement?", "A per-pixel workload repeated over thousands of slices")
-    cards = [("1", "Low contrast", "Most brain voxels occupy a narrow band of grey levels next to a large black background."),
+    cards = [("1", "Low contrast", "Most brain voxels occupy a narrow band of gray levels next to a large black background."),
              ("2", "Acquisition noise", "Thermal / Rician noise hides fine structure and creates false edges."),
              ("3", "Boundaries matter", "Edge maps support registration, segmentation and lesion inspection."),
              ("4", "Volume of data", "A study has 100–200 slices and a hospital archives thousands of studies, so the per-slice work must be fast.")]
@@ -424,14 +452,14 @@ def build(results, out_path, tests=None):
     text(s, 8.75, 2.65, 3.75, 3.8, [
         "• Sequential CPU reference for all three algorithms",
         "• Our own CUDA kernels for every stage",
-        "• Optimise: shared memory, separable filter, block tuning",
+        "• Optimize: shared memory, separable filter, block tuning",
         "• Prove CPU = GPU, then time it properly",
         "• Explain the speed-up and the bottlenecks"], size=14, color=WHITE, spacing=6)
     footer(s, n)
     notes(s, "MRI slices have low global contrast, noise, and their boundaries carry the clinical information. "
              "Every operation we apply touches each pixel with a small fixed amount of work, and it is repeated for every "
              "slice of every study. That is the classic data-parallel workload a GPU is built for. Our objectives were to "
-             "build a correct sequential reference, our own CUDA kernels, optimise them, and explain the measured results.")
+             "build a correct sequential reference, our own CUDA kernels, optimize them, and explain the measured results.")
 
     # ---------------------------------------------------------- 3. data
     s = new()
@@ -441,11 +469,16 @@ def build(results, out_path, tests=None):
         picture(s, pth, x, 1.95, w=2.35, name=f"IXI slice {i + 1}")
         nm = os.path.basename(pth).split("-T2")[0]
         text(s, x, 4.36, 2.35, 0.3, nm, size=11, color=INK2, align=PP_ALIGN.CENTER)
-    m0 = json.load(open(sample_pngs[0][:-4] + ".json"))
+    metas = [json.load(open(p_[:-4] + ".json")) for p_ in sample_pngs]
+    m0 = metas[0]
+    depths = sorted({m["volume_shape"][2] for m in metas})
+    vox_xy = sorted({round(m["voxel_size_mm"][0], 2) for m in metas})
+    vox_z = sorted({m["voxel_size_mm"][2] for m in metas})
+    rng = lambda v, f="{}": f.format(v[0]) if len(v) == 1 else f.format(v[0]) + "–" + f.format(v[-1])
     dtab = pd.DataFrame([
         ["Format", "NIfTI-1 (.nii.gz), 3-D volume"],
-        ["Volume", f"{m0['volume_shape'][0]}×{m0['volume_shape'][1]}×{m0['volume_shape'][2]}, {m0['volume_dtype']}"],
-        ["Voxel size", "≈ 0.9 × 0.9 × 1.2 mm"],
+        ["Volume", f"{m0['volume_shape'][0]}×{m0['volume_shape'][1]}×({rng(depths)}), {m0['volume_dtype']}"],
+        ["Voxel size", f"{rng(vox_xy)} × {rng(vox_xy)} × {rng(vox_z)} mm"],
         ["Slice used", "axial, 55 % of volume height"],
         ["8-bit mapping", "[0, p99.5] → [0, 255], clip, round"],
         ["Pipeline input", f"{m0['slice_shape'][0]}×{m0['slice_shape'][1]} uint8, 256 levels"],
@@ -465,9 +498,9 @@ def build(results, out_path, tests=None):
 
     # ---------------------------------------------------------- 4. pipeline
     s = new()
-    title(s, "Integrated enhancement pipeline", "One upload, ten kernel launches on device-resident data, one download")
+    title(s, "Integrated enhancement pipeline", "One upload, six kernel launches on device-resident data, one download")
     stages = [("Input slice", "uint8 H×W", SLATE), ("1. Histogram equalization", "histogram → CDF scan → LUT → map", TEAL),
-              ("2. Gaussian 5×5", "denoise (σ = 1 px)", TEAL), ("3. Sobel 3×3", "Gx, Gy, |G|, max, normalise", TEAL),
+              ("2. Gaussian 5×5", "denoise (σ = 1 px)", TEAL), ("3. Sobel 3×3", "Gx, Gy, |G|, max, normalize", TEAL),
               ("Edge map", "uint8 H×W", SLATE)]
     bw, gap, y0 = 2.05, 0.43, 2.35
     rect(s, M + bw + gap - 0.15, y0 - 0.4, 3 * bw + 2 * gap + 0.3, 2.1, fill=WHITE, line=TEAL, name="GPU frame")
@@ -513,10 +546,10 @@ def build(results, out_path, tests=None):
         text(s, x + 0.25, 2.9, cw - 0.5, 2.6, [f"• {l}" for l in lines], size=14, font=BODY, spacing=8)
         text(s, x + 0.25, 5.75, cw - 0.5, 0.6, foot, size=13, color=TEAL, bold=True)
     footer(s, n)
-    notes(s, "Histogram equalization builds the histogram, its cumulative sum and a lookup table that spreads the grey levels. "
+    notes(s, "Histogram equalization builds the histogram, its cumulative sum and a lookup table that spreads the gray levels. "
              "The Gaussian is the 5 by 5 binomial kernel, a sigma of one pixel, with integer weights that sum to 256, and it is "
              "separable into a row and a column pass. Sobel computes horizontal and vertical gradients and their magnitude, "
-             "normalised by the global maximum. We chose integer weights on purpose: the CPU and the GPU then compute exactly "
+             "normalized by the global maximum. We chose integer weights on purpose: the CPU and the GPU then compute exactly "
              "the same numbers, so correctness can be tested with exact equality.")
 
     # ---------------------------------------------------------- 6. sequential
@@ -633,9 +666,9 @@ def build(results, out_path, tests=None):
              "memory for tiles, private histograms and scan buffers, constant memory for the broadcast filter weights, and "
              "registers for accumulators.")
 
-    # ---------------------------------------------------------- 9. optimisations
+    # ---------------------------------------------------------- 9. optimizations
     s = new()
-    title(s, "Optimisation techniques", "What we changed, and why it should help")
+    title(s, "Optimization techniques", "What we changed, and why it should help")
     # tile diagram
     tx, ty, cs = M + 0.2, 2.15, 0.25
     for r in range(10):
@@ -656,7 +689,7 @@ def build(results, out_path, tests=None):
         text(s, 4.6, y + 0.06, 8.0, 0.32, h1, size=15, bold=True)
         text(s, 4.6, y + 0.39, 8.0, 0.4, body, size=13, color=INK2)
     footer(s, n)
-    notes(s, "These are the optimisations we measured. One, privatize the histogram in shared memory, so the many updates to "
+    notes(s, "These are the optimizations we measured. One, privatize the histogram in shared memory, so the many updates to "
              "the same bin happen on chip. Two, tile the Gaussian input into shared memory with a two-pixel halo so every byte "
              "is loaded once per block. Three, the separable filter, which cuts the work from 25 to 10 per pixel. Four, block-size "
              "tuning and occupancy. And five, keeping the whole pipeline on the device and using pinned host memory.")
@@ -697,7 +730,7 @@ def build(results, out_path, tests=None):
     vis = os.path.join(figs, "visual_results.png")
     pic = picture(s, vis, M, 1.8, h=3.85, name="Visual results")
     px_ = M + pic.width / 914400 + 0.3
-    obs = [("1", "Equalization", "Spreads the grey levels over the full range (panel 2 → 4): anatomy becomes easier to see."),
+    obs = [("1", "Equalization", "Spreads the gray levels over the full range (panel 2 → 4): anatomy becomes easier to see."),
            ("2", "Gaussian 5×5", "Smooths noise, including the noise that equalization amplified in the background."),
            ("3", "Sobel", "Marks tissue boundaries; the last panel is the final output of the whole pipeline.")]
     for i, (b_, h1, body) in enumerate(obs):
@@ -794,9 +827,9 @@ def build(results, out_path, tests=None):
              f"why: for large images the two PCIe copies, in amber, take about {tf_big:.0f} percent of the GPU time. Moving the "
              "image costs more than processing it, which is why we keep the whole pipeline on the device.")
 
-    # ---------------------------------------------------------- 14. optimisation results
+    # ---------------------------------------------------------- 14. optimization results
     s = new()
-    title(s, "Optimisation results: what helped and what did not", f"Kernel times measured on the {gpu}")
+    title(s, "Optimization results: what helped and what did not", f"Kernel times measured on the {gpu}")
     gs = [s_ for s_ in sizes if s_ >= 1024]
     cd = CategoryChartData()
     cd.categories = [f"{s_}²" for s_ in gs]
@@ -808,7 +841,6 @@ def build(results, out_path, tests=None):
     style_chart(ch, size=11)
     color_series(ch, [SLATE, AMBER, TEAL])
     ch.has_title = True
-    data_labels(ch.plots[0], fmt="0.00", size=9)
     ch.chart_title.text_frame.text = "Gaussian 5×5 kernel (ms)"
     ch.chart_title.text_frame.paragraphs[0].runs[0].font.size = Pt(13)
     ch.chart_title.text_frame.paragraphs[0].runs[0].font.bold = True
@@ -907,16 +939,17 @@ def build(results, out_path, tests=None):
     text(s, M, 3.3, W - 2 * M, 2.9, [
         "• A complete MRI enhancement pipeline: sequential CPU reference and 10 of our own CUDA kernels, bit-identical outputs",
         "• Speed-up grows with image size until the GPU is saturated; for large images data movement, not computation, is the bottleneck",
-        "• Optimisations depend on the architecture: privatization and separability helped, shared-memory tiling did not beat the caches",
+        "• Optimizations depend on the architecture: privatization and separability helped, shared-memory tiling did not beat the caches",
         "• Medically: equalization reveals anatomy but amplifies background noise, and stage order changes the edge map",
         "• Next: CUDA streams to overlap transfers across a volume, CLAHE, 3-D processing"], size=16, color=WHITE, spacing=8)
     text(s, M, 6.55, W - 2 * M, 0.4, "Thank you. Questions?  ·  TEAM 12",
          size=12, color=MINT)
     notes(s, "To conclude: we built the full pipeline twice and the outputs match exactly. The GPU gives large speed-ups once the "
-             "image is big enough, and the remaining cost is mainly data movement. Not every textbook optimisation pays off on a "
+             "image is big enough, and the remaining cost is mainly data movement. Not every textbook optimization pays off on a "
              "modern GPU, so measuring was essential. Medically, equalization improves visibility but amplifies noise. Thank you, "
              "we are happy to take questions.")
 
+    assert n == 17, f'expected 17 slides, built {n}: update the agenda slide references'
     prs.save(out_path)
     # Speaker notes as a separate document for rehearsal.
     lines = ["# TEAM 12 – Speaker notes (10-minute presentation)\n",
@@ -945,3 +978,7 @@ if __name__ == "__main__":
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     k = build(a.results, a.out, tests=a.tests)
     print(f"wrote {a.out} ({k} slides) from {a.results}")
+    # Always export the PDF next to the .pptx (PowerPoint/LibreOffice if present, else built-in renderer).
+    from render_deck import pptx_to_pdf
+    pdf, how = pptx_to_pdf(a.out)
+    print(f"wrote {pdf} via {how}")
