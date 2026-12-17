@@ -64,6 +64,7 @@ If PyCUDA fails to build on Colab, the backend automatically falls back to CuPy,
 * Hardened the **PyCUDA path** (not executable here): kernel attributes are read through the driver enum, with fallbacks. Device attributes tolerate missing enums. The Colab setup cell now puts `nvcc` on PATH, refreshes import caches after installing PyCUDA, and prints a message if it falls back to CuPy.
 * Rebuilt and re-executed the notebook after these changes.
 * Presentation review: removed an unmeasured "about 100×" claim, replaced the averaged transfer share with the measured 67–72 % range, relabelled the correctness card to what the 51 comparisons cover, fixed a text overflow on slide 15, and rebuilt the deck (schema validation passed; speaker notes ≈ 8.7 min). No PowerPoint or LibreOffice was available, so slides were checked from their content and geometry, not by eye: open the deck once in PowerPoint before presenting.
+* Presentation redesign (2026-12-17): cream/teal theme with dark cover and conclusion, white cards, section breadcrumb tags that follow the 9 required presentation topics, key-message bar, chart cards. Rebuilt with `python scripts/build_presentation.py --tests 433` (the build now stops with an error if the test count cannot be determined, instead of printing 0).
 * The executed notebook regenerates its own benchmark run, so its timings differ slightly from the reference run in `benchmarks/results/rtx4060_local/` that the README and deck quote (this is expected timing variability).
 
 ## 8. Known limitations
