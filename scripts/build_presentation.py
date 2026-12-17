@@ -32,16 +32,19 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 from mri_enhance.config import TEAM_MEMBERS, PROJECT_TITLE, COURSE, INSTITUTION  # noqa: E402
 
 # ----------------------------------------------------------------- palette
-INK = RGBColor(0x14, 0x21, 0x2B)       # dark slate (dominant on dark slides, text)
-INK2 = RGBColor(0x55, 0x63, 0x6D)      # secondary text
-TEAL = RGBColor(0x0E, 0x8C, 0x7F)      # primary accent (GPU)
-AMBER = RGBColor(0xE0, 0x8A, 0x00)     # sharp accent (end-to-end / highlights)
-SLATE = RGBColor(0x7A, 0x88, 0x92)     # CPU series
-TINT = RGBColor(0xEC, 0xF2, 0xF3)      # card background
+INK = RGBColor(0x12, 0x30, 0x3F)       # deep teal-navy (dark slides, text)
+INK2 = RGBColor(0x5B, 0x68, 0x70)      # secondary text
+TEAL = RGBColor(0x1B, 0x8C, 0xA6)      # primary accent (GPU)
+AMBER = RGBColor(0xD4, 0x62, 0x2F)     # sharp accent (end-to-end / highlights)
+SLATE = RGBColor(0x8B, 0x97, 0x9C)     # CPU series
+CREAM = RGBColor(0xF7, 0xF1, 0xE6)     # slide background
+CREAM2 = RGBColor(0xEE, 0xE6, 0xD6)    # table stripes
+CARD_LINE = RGBColor(0xE2, 0xD8, 0xC6)  # card border
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-GRID = RGBColor(0xDD, 0xE3, 0xE6)
-MINT = RGBColor(0x8F, 0xD6, 0xCC)      # light teal for dark slides
-HEAD, BODY = "Cambria", "Calibri"
+TINT = WHITE                            # card background (white cards on cream)
+GRID = RGBColor(0xE2, 0xD8, 0xC6)
+MINT = RGBColor(0x9F, 0xD6, 0xE3)      # light teal for dark slides
+HEAD, BODY = "Calibri", "Calibri"
 W, H = 13.333, 7.5
 M = 0.6                                 # outer margin (in)
 
@@ -52,7 +55,7 @@ def rgb_hex(c):
 
 # ----------------------------------------------------------------- helpers
 def text(slide, x, y, w, h, runs, size=16, color=INK, bold=False, font=BODY, align=PP_ALIGN.LEFT,
-         anchor=MSO_ANCHOR.TOP, name=None, margin=0.0, spacing=4):
+         anchor=MSO_ANCHOR.TOP, name=None, margin=0.0, spacing=4, spc=0):
     """Add a text box. `runs` = str | list of paragraphs; a paragraph is a
     str or a list of (text, {opts}) runs. Leading '• ' makes a bullet."""
     tb = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
@@ -68,7 +71,7 @@ def text(slide, x, y, w, h, runs, size=16, color=INK, bold=False, font=BODY, ali
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.alignment = align
         p.space_after = Pt(spacing)
-        items = para if isinstance(para, list) else [(para, {})]
+        items = para if isinstance(para, list) else [(para, {"spc": spc} if spc else {})]
         bullet = isinstance(items[0][0], str) and items[0][0].startswith("• ")
         if bullet:
             items = [(items[0][0][2:], items[0][1])] + items[1:]
@@ -86,6 +89,8 @@ def text(slide, x, y, w, h, runs, size=16, color=INK, bold=False, font=BODY, ali
             f.italic = o.get("italic", False)
             f.name = o.get("font", font)
             f.color.rgb = o.get("color", color)
+            if o.get("spc"):
+                r._r.get_or_add_rPr().set("spc", str(o["spc"]))
     return tb
 
 
@@ -95,7 +100,10 @@ def rect(slide, x, y, w, h, fill=TINT, line=None, shape=MSO_SHAPE.ROUNDED_RECTAN
         s.name = name
     s.fill.solid()
     s.fill.fore_color.rgb = fill
-    if line is None:
+    if line is None and fill == WHITE:
+        s.line.color.rgb = CARD_LINE
+        s.line.width = Pt(1)
+    elif line is None:
         s.line.fill.background()
     else:
         s.line.color.rgb = line
@@ -133,17 +141,53 @@ def arrow(slide, x1, y1, x2, y2, color=INK2, width=2.0):
     return c
 
 
+SECTION_TAGS = {
+    "Why accelerate MRI enhancement?": "IDEA",
+    "Data: IXI brain MRI dataset (T2-weighted)": "DATA",
+    "Integrated enhancement pipeline": "OVERVIEW",
+    "Algorithms": "ALGORITHMS",
+    "Sequential CPU implementation": "SEQUENTIAL METHOD",
+    "CUDA implementation: one thread per pixel": "CUDA METHOD",
+    "Kernel configuration and memory model": "KERNEL CONFIGURATION",
+    "Optimisation techniques": "CUDA METHOD  ·  OPTIMISATION",
+    "Experimental setup and correctness": "EXPERIMENTS",
+    "Visual results on a real MRI slice": "RESULTS",
+    "Results: CPU vs GPU execution time": "RESULTS",
+    "Speed-up, scalability and where the GPU time goes": "ANALYSIS",
+    "Optimisation results: what helped and what did not": "ANALYSIS",
+    "Bottlenecks and technical discussion": "ANALYSIS",
+    "Conclusion": "CONCLUSION",
+}
+
+
 def title(slide, t, sub=None, dark=False):
-    text(slide, M, 0.42, W - 2 * M, 0.75, t, size=32, bold=True, font=HEAD,
+    # small pill + section label above the title (like a breadcrumb)
+    pill = rect(slide, M, 0.27, 0.92, 0.26, fill=TEAL if dark else INK, radius=0.5, name="Team chip")
+    tf = pill.text_frame
+    for side in ("margin_left", "margin_right", "margin_top", "margin_bottom"):
+        setattr(tf, side, 0)
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]
+    p.alignment = PP_ALIGN.CENTER
+    r = p.add_run()
+    r.text = "TEAM 12"
+    r.font.size, r.font.bold, r.font.name = Pt(9), True, BODY
+    r.font.color.rgb = WHITE
+    r._r.get_or_add_rPr().set("spc", "100")
+    tag = SECTION_TAGS.get(t, "")
+    if tag:
+        text(slide, M + 1.05, 0.27, 6.0, 0.26, tag, size=9, bold=True, color=MINT if dark else TEAL,
+             anchor=MSO_ANCHOR.MIDDLE, name="Section tag", spc=120)
+    text(slide, M, 0.55, W - 2 * M, 0.62, t, size=30, bold=True, font=HEAD,
          color=WHITE if dark else INK, name="Title", anchor=MSO_ANCHOR.BOTTOM)
     if sub:
         text(slide, M, 1.2, W - 2 * M, 0.45, sub, size=15, color=MINT if dark else INK2, name="Subtitle")
 
 
 def footer(slide, n, dark=False):
-    text(slide, M, H - 0.42, 8, 0.3, "TEAM 12 · CUDA-Accelerated MRI Image Enhancement Pipeline",
-         size=10, color=MINT if dark else INK2, name="Footer")
-    text(slide, W - M - 1.0, H - 0.42, 1.0, 0.3, str(n), size=10, color=MINT if dark else INK2,
+    text(slide, M, H - 0.42, 8, 0.3, "TEAM 12   |   CUDA-ACCELERATED MRI IMAGE ENHANCEMENT PIPELINE",
+         size=9, bold=True, color=MINT if dark else INK2, name="Footer", spc=80)
+    text(slide, W - M - 1.0, H - 0.42, 1.0, 0.3, str(n), size=10, bold=True, color=MINT if dark else INK2,
          align=PP_ALIGN.RIGHT, name="Slide number")
 
 
@@ -176,7 +220,7 @@ def table(slide, x, y, w, df, col_w=None, size=12, header_fill=INK, row_h=0.32, 
             cell.margin_top = cell.margin_bottom = Inches(0.02)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.fill.solid()
-            cell.fill.fore_color.rgb = header_fill if r == 0 else (TINT if r % 2 == 0 else WHITE)
+            cell.fill.fore_color.rgb = header_fill if r == 0 else (CREAM2 if r % 2 == 0 else WHITE)
             for p in cell.text_frame.paragraphs:
                 sv = str(df.iloc[:, c].iloc[0]) if len(df) else ""
                 numeric = bool(re.fullmatch(r"[\d.,×²x /%()\-]+", sv.replace(" tile", "")))
@@ -189,7 +233,27 @@ def table(slide, x, y, w, df, col_w=None, size=12, header_fill=INK, row_h=0.32, 
     return gt
 
 
+def chart_card(ch):
+    """White chart area with a thin border, so charts read as cards on the cream background."""
+    c_ns = "http://schemas.openxmlformats.org/drawingml/2006/chart"
+    a_ns = "http://schemas.openxmlformats.org/drawingml/2006/main"
+    cs = ch._chartSpace
+    for old in cs.findall("{%s}spPr" % c_ns):
+        cs.remove(old)
+    sp = cs.makeelement("{%s}spPr" % c_ns, {})
+    fill = sp.makeelement("{%s}solidFill" % a_ns, {})
+    fill.append(fill.makeelement("{%s}srgbClr" % a_ns, {"val": str(WHITE)}))
+    ln = sp.makeelement("{%s}ln" % a_ns, {"w": "12700"})
+    lf = ln.makeelement("{%s}solidFill" % a_ns, {})
+    lf.append(lf.makeelement("{%s}srgbClr" % a_ns, {"val": str(CARD_LINE)}))
+    ln.append(lf)
+    sp.append(fill)
+    sp.append(ln)
+    cs.find("{%s}chart" % c_ns).addnext(sp)
+
+
 def style_chart(ch, legend=True, size=12):
+    chart_card(ch)
     ch.font.size = Pt(size)
     ch.font.name = BODY
     ch.font.color.rgb = INK2
@@ -255,6 +319,14 @@ def data_labels(plot, fmt="0.0", size=11, pos=XL_LABEL_POSITION.OUTSIDE_END, col
         dl.position = pos
 
 
+def takeaway(slide, y, msg, h=0.72):
+    """Key-message bar: light panel with a teal edge (bottom of a slide)."""
+    rect(slide, M, y, W - 2 * M, h, fill=RGBColor(0xE2, 0xF0, 0xF4), shape=MSO_SHAPE.RECTANGLE, name="Takeaway bar")
+    rect(slide, M, y, 0.07, h, fill=TEAL, shape=MSO_SHAPE.RECTANGLE, name="Takeaway edge")
+    text(slide, M + 0.3, y, W - 2 * M - 0.5, h, msg, size=14, bold=True, color=INK, anchor=MSO_ANCHOR.MIDDLE,
+         name="Takeaway")
+
+
 def picture(slide, path, x, y, w=None, h=None, name=None):
     pic = slide.shapes.add_picture(path, Inches(x), Inches(y), Inches(w) if w else None, Inches(h) if h else None)
     if name:
@@ -275,7 +347,7 @@ def count_tests():
 
 
 # ================================================================= build
-def build(results, out_path):
+def build(results, out_path, tests=None):
     rd = lambda n: pd.read_csv(os.path.join(results, n + ".csv"))
     meta = json.load(open(os.path.join(results, "metadata.json")))
     info = meta["device"]
@@ -287,7 +359,10 @@ def build(results, out_path):
     sizes = list(P.index)
     big = sizes[-1]
     mid = 2048 if 2048 in sizes else big
-    n_pass, n_fail = count_tests()
+    n_pass, n_fail = (tests, 0) if tests else count_tests()
+    if n_pass <= 0 or n_fail:
+        raise SystemExit("Could not run the test suite (%d passed, %d failed). Install the test "
+                         "dependencies or pass the verified count with --tests N." % (n_pass, n_fail))
     gpu, cpu = info["gpu_name"].replace("NVIDIA ", ""), info["cpu_name"]
     hw_line = f"{gpu} ({info['multiprocessors']} SMs, {info['total_memory_gb']:.0f} GB)  vs  {cpu}, 1 thread"
     sample_dir = os.path.join(ROOT, "data", "samples")
@@ -309,14 +384,17 @@ def build(results, out_path):
         nonlocal n
         n += 1
         s = prs.slides.add_slide(blank)
-        background(s, INK if dark else WHITE)
+        background(s, INK if dark else CREAM)
         return s
 
     # ---------------------------------------------------------- 1. title
     s = new(dark=True)
-    text(s, M, 0.9, 9.0, 0.4, f"{INSTITUTION}  ·  {COURSE}", size=14, color=MINT)
+    rect(s, 10.75, 5.35, 1.95, 1.95, fill=TEAL, shape=MSO_SHAPE.OVAL, name="Decor circle")
+    rect(s, 10.35, 6.7, 0.26, 0.26, fill=AMBER, shape=MSO_SHAPE.OVAL, name="Decor dot")
+    text(s, M, 0.9, 9.0, 0.4, f"{INSTITUTION}  ·  {COURSE}".upper(), size=11, bold=True, color=MINT, spc=100)
     text(s, M, 1.45, 8.3, 1.9, "TEAM 12 – CUDA-Accelerated MRI Image Enhancement Pipeline",
          size=38, bold=True, font=HEAD, color=WHITE, name="Title")
+    rect(s, M, 3.0, 1.1, 0.06, fill=AMBER, shape=MSO_SHAPE.RECTANGLE, name="Title rule")
     text(s, M, 3.4, 8.0, 0.9, "Histogram Equalization, Gaussian Denoising and Sobel Edge Detection: "
          "sequential CPU vs CUDA-parallel implementation", size=17, color=WHITE)
     text(s, M, 4.6, 8.0, 2.0, ["Team members"] + [f"• {m}" for m in TEAM_MEMBERS], size=14, color=MINT,
@@ -424,7 +502,7 @@ def build(results, out_path):
               ["g = [1 4 6 4 1] / 16", "G = gᵀg, weights sum to 256", "out = (Σ G·in + 128) >> 8",
                "Separable: row pass, then column pass"], "Borders: clamp-to-edge"),
              ("Sobel 3×3",
-              ["Gx = [−1 0 1; −2 0 2; −1 0 1] ⋆ I", "Gy = Gxᵀ ⋆ I", "|G| = √(Gx² + Gy²)",
+              ["Gx = [−1 0 1; −2 0 2; −1 0 1] * I", "Gy = Gxᵀ * I", "|G| = √(Gx² + Gy²)",
                "out = round(255·|G| / max|G|)"], "max|G| needs a global reduction")]
     cw = (W - 2 * M - 2 * 0.3) / 3
     for i, (h1, lines, foot) in enumerate(algos):
@@ -617,14 +695,22 @@ def build(results, out_path):
     s = new()
     title(s, "Visual results on a real MRI slice", "GPU output, identical to the CPU reference")
     vis = os.path.join(figs, "visual_results.png")
-    picture(s, vis, M, 1.8, h=4.65, name="Visual results")
+    pic = picture(s, vis, M, 1.8, h=3.85, name="Visual results")
+    px_ = M + pic.width / 914400 + 0.3
+    obs = [("1", "Equalization", "Spreads the grey levels over the full range (panel 2 → 4): anatomy becomes easier to see."),
+           ("2", "Gaussian 5×5", "Smooths noise, including the noise that equalization amplified in the background."),
+           ("3", "Sobel", "Marks tissue boundaries; the last panel is the final output of the whole pipeline.")]
+    for i, (b_, h1, body) in enumerate(obs):
+        y_ = 1.8 + i * 1.32
+        rect(s, px_, y_, W - M - px_, 1.2)
+        badge(s, px_ + 0.16, y_ + 0.14, b_, size=12, d=0.36)
+        text(s, px_ + 0.65, y_ + 0.16, W - M - px_ - 0.8, 0.35, h1, size=15, bold=True)
+        text(s, px_ + 0.18, y_ + 0.55, W - M - px_ - 0.36, 0.6, body, size=12, color=INK2)
     oe = rd("order_effect")
     a = oe[oe["order"].str.startswith("HE")]
     b = oe[oe["order"].str.startswith("Gaussian")]
-    text(s, M, 6.55, W - 2 * M, 0.45,
-         f"HE stretches contrast but also amplifies background noise. Background noise (std, lower is better): "
-         f"HE→Gauss {a['enhanced_background_std'].mean():.1f} vs Gauss→HE {b['enhanced_background_std'].mean():.1f} (mean of 3 slices).",
-         size=12, color=INK2)
+    takeaway(s, 5.95, f"HE stretches contrast but also amplifies background noise. Background noise (std, lower is better): "
+                      f"HE→Gauss {a['enhanced_background_std'].mean():.1f} vs Gauss→HE {b['enhanced_background_std'].mean():.1f} (mean of 3 slices).")
     footer(s, n)
     notes(s, "These are real outputs from the GPU: the original slice and its histogram, the equalized image and its flattened "
              "histogram, the Gaussian-denoised image, the Sobel edge map, and the final pipeline output. Equalization makes the "
@@ -665,7 +751,8 @@ def build(results, out_path):
 
     # ---------------------------------------------------------- 13. speedup & breakdown
     s = new()
-    title(s, "Speed-up, scalability and where the GPU time goes", "Speed-up = CPU time / GPU time")
+    title(s, "Speed-up, scalability and where the GPU time goes",
+          f"Kernels reach {P['speedup_kernels'].max():.0f}×, but PCIe copies hold the end-to-end speed-up to {P['speedup_end_to_end'].max():.0f}×  ·  speed-up = CPU time / GPU time")
     cd = CategoryChartData()
     cd.categories = [f"{s_}²" for s_ in sizes]
     cd.add_series("Kernels only", [round(v, 1) for v in pipe["speedup_kernels"]])
@@ -851,7 +938,10 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default=os.path.join(ROOT, "benchmarks", "results", "rtx4060_local"))
     ap.add_argument("--out", default=os.path.join(ROOT, "presentation", "Team12_CUDA_MRI_Enhancement_Presentation.pptx"))
+    ap.add_argument("--tests", type=int, default=None,
+                    help="number of passing tests to show (default: run pytest and count)")
     a = ap.parse_args()
+    a.out = os.path.abspath(a.out)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    k = build(a.results, a.out)
+    k = build(a.results, a.out, tests=a.tests)
     print(f"wrote {a.out} ({k} slides) from {a.results}")
