@@ -1,0 +1,20 @@
+Correctness: all timed GPU outputs matched the CPU reference exactly (True).
+Pipeline speed-up (kernels only) grows from 13.8x at 256x256 to 132.5x (max) / 121.4x at 4096x4096.
+End-to-end speed-up including PCIe transfers: 8.8x at 256x256 and 37.1x at 4096x4096; the GPU was faster than the sequential CPU end-to-end at every size tested.
+Transfers (H2D + D2H) take 69% of the GPU end-to-end time at 4096x4096 (vs 36% at 256x256): once the image is large, moving it over PCIe costs more than processing it.
+From 256x256 to 512x512 the pixel count grows 4x but GPU kernel time changes only 1.08x (0.110 -> 0.118 ms): small images cannot fill the GPU, so a large part of the time is fixed launch overhead (6 kernel launches + 2 memsets per pipeline run).
+CPU time scales ~linearly with pixels (256x pixels -> 255x time).
+Gaussian @ 256x256: fastest = shared (0.0205 ms); shared-memory tiles are 3% faster than the global-memory baseline (0.0205 vs 0.0211 ms); separable = 0.0291 ms.
+Gaussian @ 512x512: fastest = shared (0.0295 ms); shared-memory tiles are 6% faster than the global-memory baseline (0.0295 vs 0.0312 ms); separable = 0.0307 ms.
+Gaussian @ 1024x1024: fastest = separable (0.0651 ms); shared-memory tiles are 13% faster than the global-memory baseline (0.0797 vs 0.0914 ms); separable = 0.0651 ms.
+Gaussian @ 2048x2048: fastest = separable (0.2512 ms); shared-memory tiles are 9% faster than the global-memory baseline (0.2863 vs 0.3133 ms); separable = 0.2512 ms.
+Gaussian @ 4096x4096: fastest = separable (0.9131 ms); shared-memory tiles are 11% faster than the global-memory baseline (1.0597 vs 1.1929 ms); separable = 0.9131 ms.
+Effective DRAM bandwidth at 4096x4096 (minimum bytes / time): Gaussian global 28 GB/s, separable 110 GB/s, peak ~320 GB/s; L2 cache = 4 MB.
+On the CPU the separable Gaussian is 2.7x faster than the direct 5x5 (10 vs 25 multiply-adds per pixel): the algorithmic saving is visible on a sequential processor.
+Block sweep, gaussian global: best 32x8 (0.2282 ms), worst 8x8 (0.5327 ms, theoretical occupancy 1.00).
+Block sweep, gaussian shared: best 32x8 (0.2662 ms), worst 32x32 (0.3184 ms, theoretical occupancy 1.00).
+Block sweep, gaussian separable: best 32x8 (0.2150 ms), worst 8x8 (0.3026 ms, theoretical occupancy 1.00).
+Block sweep, sobel: best 32x8 (0.3071 ms), worst 8x8 (0.3973 ms, theoretical occupancy 1.00).
+Histogram on the MRI slice: shared-memory privatization is 15x faster than global atomics (1.922 vs 0.129 ms).
+Global-atomic histogram time by image: MRI slice 1.922 ms, uniform random 1.379 ms, constant image 3.510 ms - more pixels hitting the same bin = more serialised atomics.
+PCIe at 4096x4096: pinned host memory reaches 12.0 GB/s H2D vs 4.8 GB/s pageable.

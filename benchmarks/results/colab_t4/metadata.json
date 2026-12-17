@@ -1,0 +1,104 @@
+{
+  "device": {
+    "backend": "PyCUDA + NVCC",
+    "gpu_name": "Tesla T4",
+    "compute_capability": "7.5",
+    "total_memory_gb": 14.56,
+    "multiprocessors": 40,
+    "warp_size": 32,
+    "max_threads_per_block": 1024,
+    "max_threads_per_sm": 1024,
+    "max_shared_mem_per_block_kb": 48.0,
+    "max_shared_mem_per_sm_kb": 64.0,
+    "registers_per_sm": 65536,
+    "max_blocks_per_sm": 16,
+    "clock_mhz": 1590.0,
+    "memory_clock_mhz": 5001.0,
+    "memory_bus_width_bits": 256,
+    "l2_cache_kb": 4096.0,
+    "driver_cuda_version": "13.0",
+    "toolkit_cuda_version": "13.0.0",
+    "compiler": "Cuda compilation tools, release 13.0, V13.0.88",
+    "peak_bandwidth_gbs": 320.1,
+    "cpu_name": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "cpu_logical_cores": 2,
+    "os": "Linux 6.6.159+",
+    "python": "3.13.18"
+  },
+  "kernel_resources": {
+    "histogram_global_atomic": {
+      "num_regs": 10,
+      "shared_size_bytes": 0,
+      "local_size_bytes": 0,
+      "max_threads_per_block": 1024
+    },
+    "histogram_shared_privatized": {
+      "num_regs": 8,
+      "shared_size_bytes": 1024,
+      "local_size_bytes": 0,
+      "max_threads_per_block": 1024
+    },
+    "equalization_build_lut": {
+      "num_regs": 22,
+      "shared_size_bytes": 2052,
+      "local_size_bytes": 0,
+      "max_threads_per_block": 1024
+    },
+    "apply_lut": {
+      "num_regs": 8,
+      "shared_size_bytes": 256,
+      "local_size_bytes": 0,
+      "max_threads_per_block": 1024
+    },
+    "gaussian5x5_global": {
+      "num_regs": 44,
+      "shared_size_bytes": 0,
+      "local_size_bytes": 0,
+      "max_threads_per_block": 1024
+    },
+    "gaussian5x5_shared": {
+      "num_regs": 35,
+      "shared_size_bytes": 0,
+      "local_size_bytes": 0,
+      "max_threads_per_block": 1024
+    },
+    "gaussian_row_pass": {
+      "num_regs": 18,
+      "shared_size_bytes": 0,
+      "local_size_bytes": 0,
+      "max_threads_per_block": 1024
+    },
+    "gaussian_col_pass": {
+      "num_regs": 22,
+      "shared_size_bytes": 0,
+      "local_size_bytes": 0,
+      "max_threads_per_block": 1024
+    },
+    "sobel_magnitude": {
+      "num_regs": 26,
+      "shared_size_bytes": 128,
+      "local_size_bytes": 0,
+      "max_threads_per_block": 1024
+    },
+    "sobel_normalize": {
+      "num_regs": 15,
+      "shared_size_bytes": 0,
+      "local_size_bytes": 0,
+      "max_threads_per_block": 1024
+    }
+  },
+  "sizes": [
+    256,
+    512,
+    1024,
+    2048,
+    4096
+  ],
+  "base_image": "IXI002-Guys-0828-T2_axial071",
+  "data_source": "IXI T2 (streamed subset)",
+  "cpu_repeats": 7,
+  "gpu_repeats": 50,
+  "warmup": 3,
+  "statistic": "median",
+  "timestamp": "2026-12-17 20:10:12"
+}

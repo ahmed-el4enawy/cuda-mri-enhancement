@@ -1,0 +1,71 @@
+image,shape,operation,comparisons,max_abs_error,mean_abs_error,rmse,psnr_db,all_exact
+IXI IXI002-Guys-0828-T2_axial071,256x256,histogram,2,0.0,0.0,0.0,inf,True
+IXI IXI002-Guys-0828-T2_axial071,256x256,histogram equalization,1,0.0,0.0,0.0,inf,True
+IXI IXI002-Guys-0828-T2_axial071,256x256,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+IXI IXI002-Guys-0828-T2_axial071,256x256,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+IXI IXI002-Guys-0828-T2_axial071,256x256,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+IXI IXI012-HH-1211-T2_axial061,256x256,histogram,2,0.0,0.0,0.0,inf,True
+IXI IXI012-HH-1211-T2_axial061,256x256,histogram equalization,1,0.0,0.0,0.0,inf,True
+IXI IXI012-HH-1211-T2_axial061,256x256,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+IXI IXI012-HH-1211-T2_axial061,256x256,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+IXI IXI012-HH-1211-T2_axial061,256x256,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+IXI IXI013-HH-1212-T2_axial063,256x256,histogram,2,0.0,0.0,0.0,inf,True
+IXI IXI013-HH-1212-T2_axial063,256x256,histogram equalization,1,0.0,0.0,0.0,inf,True
+IXI IXI013-HH-1212-T2_axial063,256x256,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+IXI IXI013-HH-1212-T2_axial063,256x256,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+IXI IXI013-HH-1212-T2_axial063,256x256,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+1x1 single pixel,1x1,histogram,2,0.0,0.0,0.0,inf,True
+1x1 single pixel,1x1,histogram equalization,1,0.0,0.0,0.0,inf,True
+1x1 single pixel,1x1,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+1x1 single pixel,1x1,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+1x1 single pixel,1x1,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+5x3 tiny,5x3,histogram,2,0.0,0.0,0.0,inf,True
+5x3 tiny,5x3,histogram equalization,1,0.0,0.0,0.0,inf,True
+5x3 tiny,5x3,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+5x3 tiny,5x3,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+5x3 tiny,5x3,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+123x457 non-square,123x457,histogram,2,0.0,0.0,0.0,inf,True
+123x457 non-square,123x457,histogram equalization,1,0.0,0.0,0.0,inf,True
+123x457 non-square,123x457,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+123x457 non-square,123x457,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+123x457 non-square,123x457,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+257x255 not a block multiple,257x255,histogram,2,0.0,0.0,0.0,inf,True
+257x255 not a block multiple,257x255,histogram equalization,1,0.0,0.0,0.0,inf,True
+257x255 not a block multiple,257x255,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+257x255 not a block multiple,257x255,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+257x255 not a block multiple,257x255,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+constant (128),100x70,histogram,2,0.0,0.0,0.0,inf,True
+constant (128),100x70,histogram equalization,1,0.0,0.0,0.0,inf,True
+constant (128),100x70,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+constant (128),100x70,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+constant (128),100x70,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+constant (0),40x40,histogram,2,0.0,0.0,0.0,inf,True
+constant (0),40x40,histogram equalization,1,0.0,0.0,0.0,inf,True
+constant (0),40x40,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+constant (0),40x40,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+constant (0),40x40,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+low contrast (100-115),128x128,histogram,2,0.0,0.0,0.0,inf,True
+low contrast (100-115),128x128,histogram equalization,1,0.0,0.0,0.0,inf,True
+low contrast (100-115),128x128,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+low contrast (100-115),128x128,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+low contrast (100-115),128x128,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+high contrast (0/255),128x128,histogram,2,0.0,0.0,0.0,inf,True
+high contrast (0/255),128x128,histogram equalization,1,0.0,0.0,0.0,inf,True
+high contrast (0/255),128x128,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+high contrast (0/255),128x128,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+high contrast (0/255),128x128,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+noisy phantom,200x160,histogram,2,0.0,0.0,0.0,inf,True
+noisy phantom,200x160,histogram equalization,1,0.0,0.0,0.0,inf,True
+noisy phantom,200x160,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+noisy phantom,200x160,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+noisy phantom,200x160,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+sharp vertical step,50x50,histogram,2,0.0,0.0,0.0,inf,True
+sharp vertical step,50x50,histogram equalization,1,0.0,0.0,0.0,inf,True
+sharp vertical step,50x50,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+sharp vertical step,50x50,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+sharp vertical step,50x50,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
+1024x1024 random,1024x1024,histogram,2,0.0,0.0,0.0,inf,True
+1024x1024 random,1024x1024,histogram equalization,1,0.0,0.0,0.0,inf,True
+1024x1024 random,1024x1024,gaussian (3 variants x 4 blocks),12,0.0,0.0,0.0,inf,True
+1024x1024 random,1024x1024,sobel (4 blocks),4,0.0,0.0,0.0,inf,True
+1024x1024 random,1024x1024,full pipeline (3 variants),3,0.0,0.0,0.0,inf,True
