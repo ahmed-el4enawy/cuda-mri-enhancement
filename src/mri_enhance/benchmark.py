@@ -311,7 +311,7 @@ def key_findings(ops, pipe, blocks, hc, tr, info):
         f.append(f"From {s0}x{s0} to {int(p['size'].iloc[1])}x{int(p['size'].iloc[1])} the pixel count grows 4x "
                  f"but GPU kernel time changes only {k1 / k0:.2f}x ({k0:.3f} -> {k1:.3f} ms): small images "
                  f"cannot fill the GPU, so a large part of the time is fixed launch overhead "
-                 f"(10 kernel launches + 2 memsets per pipeline run).")
+                 f"(6 kernel launches + 2 memsets per pipeline run).")
         c_ratio = p["cpu_ms"].iloc[-1] / p["cpu_ms"].iloc[0]
         px_ratio = (s1 / s0) ** 2
         f.append(f"CPU time scales ~linearly with pixels ({px_ratio:.0f}x pixels -> {c_ratio:.0f}x time).")

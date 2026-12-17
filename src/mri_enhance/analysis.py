@@ -41,7 +41,7 @@ def discussion_markdown(ops, pipe, blocks, hc, tr, info):
            if len(k_small) > 1 else "") +
         f"A {s0}² image provides "
         f"{s0 * s0:,} threads, only {s0 * s0 / resident:.1f}× the {resident:,} threads this GPU keeps "
-        f"resident, so each kernel finishes in microseconds, comparable to its launch cost. The 10 launches "
+        f"resident, so each kernel finishes in microseconds, comparable to its launch cost. The 6 kernel launches "
         f"and 2 memsets of the pipeline then dominate. Once the GPU is saturated (≥ {sat[0]}²) the kernel "
         f"speed-up settles at {p.loc[sat, 'speedup_kernels'].min():.0f}–{p.loc[sat, 'speedup_kernels'].max():.0f}× "
         f"and the GPU time also grows linearly with the image size.")
