@@ -155,7 +155,7 @@ SECTION_TAGS = {
     "Visual results on a real MRI slice": "RESULTS",
     "Results: CPU vs GPU execution time": "RESULTS",
     "Speed-up, scalability and where the GPU time goes": "ANALYSIS",
-    "Optimization results: what helped and what did not": "ANALYSIS",
+    "Optimization results: what helped most": "ANALYSIS",
     "Bottlenecks and technical discussion": "ANALYSIS",
     "Conclusion": "CONCLUSION",
 }
@@ -697,20 +697,28 @@ def build(results, out_path, tests=None):
     # ---------------------------------------------------------- 10. setup
     s = new()
     title(s, "Experimental setup and correctness", "Timing with CUDA events; every timed GPU result checked against the CPU")
+    _m = re.search(r"release ([\d.]+)", info["compiler"])
+    compiler_short = f"NVCC {_m.group(1)}" if _m else info["compiler"]
     etab = pd.DataFrame([
         ["GPU", f"{gpu}, CC {info['compute_capability']}, {info['multiprocessors']} SMs"],
         ["GPU memory", f"{info['total_memory_gb']:.0f} GB, peak ≈ {info.get('peak_bandwidth_gbs', 0):.0f} GB/s, L2 {info['l2_cache_kb'] / 1024:.0f} MB"],
         ["CPU", f"{cpu} (1 thread)"],
-        ["Software", f"{info['backend'].split(' (')[0]}, {info['compiler']}, CUDA driver {info['driver_cuda_version']}"],
+        ["Software", f"{info['backend'].split(' (')[0]}, {compiler_short}, CUDA driver {info['driver_cuda_version']}"],
         ["Sizes", ", ".join(f"{s_}²" for s_ in sizes)],
         ["Repeats", f"GPU {meta['gpu_repeats']}, CPU {meta['cpu_repeats']} (median); warm-up ≥ 150 ms"],
         ["Kernel time", "CUDA events around launches only"],
         ["End-to-end", "CUDA events: H2D + kernels + D2H"]], columns=["Item", "Setting"])
     table(s, M, 1.95, 7.6, etab, col_w=[1.6, 6.0], size=12, row_h=0.41)
-    exact = int(corr["exact"].sum())
-    stat = [(f"{n_pass}", "automated tests passed" + (f" ({n_fail} failed)" if n_fail else "")),
-            (f"{exact}/{len(corr)}", "CPU-vs-GPU stage outputs identical"),
-            ("0", "max |CPU − GPU| over all comparisons")]
+    if "comparisons" in corr:          # notebook / Colab schema: one row per image x operation
+        total_cmp = int(corr["comparisons"].sum())
+        exact = int(corr.loc[corr["all_exact"].astype(bool), "comparisons"].sum())
+    else:                              # run_benchmarks.py schema: one row per comparison
+        total_cmp, exact = len(corr), int(corr["exact"].sum())
+    max_err = float(corr["max_abs_error"].max())
+    max_err_txt = "0" if max_err == 0 else f"{max_err:g}"
+    stat = [(f"{n_pass}", "automated tests passed (local run)" + (f" ({n_fail} failed)" if n_fail else "")),
+            (f"{exact}/{total_cmp}", "CPU-vs-GPU comparisons identical"),
+            (max_err_txt, "max |CPU − GPU| over all comparisons")]
     for i, (big_t, lab) in enumerate(stat):
         y = 1.95 + i * 1.5
         rect(s, 8.65, y, 4.08, 1.3, fill=INK)
@@ -728,6 +736,8 @@ def build(results, out_path, tests=None):
     s = new()
     title(s, "Visual results on a real MRI slice", "GPU output, identical to the CPU reference")
     vis = os.path.join(figs, "visual_results.png")
+    if not os.path.exists(vis):        # notebook results: one figure per slice, first = base slice
+        vis = sorted(os.path.join(figs, f) for f in os.listdir(figs) if f.startswith("visual_") and f.endswith(".png"))[0]
     pic = picture(s, vis, M, 1.8, h=3.85, name="Visual results")
     px_ = M + pic.width / 914400 + 0.3
     obs = [("1", "Equalization", "Spreads the gray levels over the full range (panel 2 → 4): anatomy becomes easier to see."),
@@ -829,7 +839,7 @@ def build(results, out_path, tests=None):
 
     # ---------------------------------------------------------- 14. optimization results
     s = new()
-    title(s, "Optimization results: what helped and what did not", f"Kernel times measured on the {gpu}")
+    title(s, "Optimization results: what helped most", f"Kernel times measured on the {gpu}")
     gs = [s_ for s_ in sizes if s_ >= 1024]
     cd = CategoryChartData()
     cd.categories = [f"{s_}²" for s_ in gs]
@@ -893,12 +903,27 @@ def build(results, out_path, tests=None):
         text(s, x + 0.7, 5.72, 3.1, 0.35, h1, size=14, bold=True)
         text(s, x + 0.7, 6.08, 3.1, 0.4, v, size=14, color=INK2)
     footer(s, n)
-    notes(s, "Three findings. Left: for the Gaussian, the separable version is fastest for large images, but the shared-memory "
-             "tiled version is not faster than the plain global-memory version. Modern GPUs already cache those overlapping reads "
-             f"in L1 and L2, and the global kernel uses only about {ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA global')]['effective_bw_gbs'].iloc[0] / info.get('peak_bandwidth_gbs', 1) * 100:.0f} percent of the DRAM bandwidth, so it is limited by the number of "
-             "load instructions, which is exactly what the separable version reduces. Middle: privatizing the histogram removes "
-             f"atomic contention and is about {h[(mri, 'global_atomic')] / h[(mri, 'shared_privatized')]:.0f} times faster on the MRI slice. Right: blocks of 256 threads are best; 32 by 32 "
-             "lowers occupancy and 8 by 8 hurts coalescing.")
+    bw_glob = ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA global')]['effective_bw_gbs'].iloc[0]
+    if rel > 0.02:
+        tile_txt = (f"the shared-memory tiled version is {rel * 100:.0f} percent slower than the plain global-memory version: "
+                    "modern GPUs already cache those overlapping reads in L1 and L2, so the tile mostly adds halo loads and a barrier")
+    elif rel < -0.02:
+        tile_txt = (f"the shared-memory tiled version is {abs(rel) * 100:.0f} percent faster than the plain global-memory version, "
+                    "a modest gain because the hardware cache already captures part of that reuse")
+    else:
+        tile_txt = "the shared-memory tiled version is about as fast as the plain global-memory version, because the cache already captures that reuse"
+    bl_best = blocks.loc[blocks.groupby("kernel")["median_ms"].idxmin()]
+    bl_worst = blocks.loc[blocks.groupby("kernel")["median_ms"].idxmax()]
+    best_txt = ", ".join(sorted({f"{r['block']}" for _, r in bl_best.iterrows()}))
+    worst_txt = ", ".join(sorted({f"{r['block']}" for _, r in bl_worst.iterrows()}))
+    occ_min = blocks["theoretical_occupancy"].min()
+    occ_txt = ("all configurations reach full theoretical occupancy on this GPU, so the differences come from memory access patterns"
+               if occ_min >= 0.99 else f"the largest blocks lower theoretical occupancy to {occ_min:.2f}")
+    notes(s, "Three findings. Left: for the Gaussian, the separable version is fastest for large images, and "
+             f"{tile_txt}. The global kernel uses only about {bw_glob / info.get('peak_bandwidth_gbs', 1) * 100:.0f} percent of the DRAM bandwidth, "
+             "so it is limited by the number of load instructions, which is exactly what the separable version reduces. Middle: privatizing the histogram removes "
+             f"atomic contention and is about {h[(mri, 'global_atomic')] / h[(mri, 'shared_privatized')]:.0f} times faster on the MRI slice. "
+             f"Right: the fastest block shapes were {best_txt} and the slowest {worst_txt}; {occ_txt}.")
 
     # ---------------------------------------------------------- 15. bottlenecks
     s = new()
@@ -907,8 +932,10 @@ def build(results, out_path, tests=None):
                              f"pinned memory: {tr[(tr['size'] == big) & (tr['host_memory'] == 'pageable') & (tr['direction'] == 'H2D')]['bandwidth_gbs'].iloc[0]:.1f} → "
                              f"{tr[(tr['size'] == big) & (tr['host_memory'] == 'pinned') & (tr['direction'] == 'H2D')]['bandwidth_gbs'].iloc[0]:.1f} GB/s"),
           ("Memory instructions, not FLOPs", f"Gaussian global uses {ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA global')]['effective_bw_gbs'].iloc[0]:.0f} of "
-                                              f"~{info.get('peak_bandwidth_gbs', 0):.0f} GB/s (load-issue bound); separable turns DRAM-bound as its "
-                                              f"{big * big * 2 / 2 ** 20:.0f} MB buffer exceeds the {info['l2_cache_kb'] / 1024:.0f} MB L2"),
+                                              f"~{info.get('peak_bandwidth_gbs', 0):.0f} GB/s (load-issue bound); separable reaches "
+                                              f"{ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA separable')]['effective_bw_gbs'].iloc[0]:.0f} GB/s "
+                                              f"({ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA separable')]['effective_bw_gbs'].iloc[0] / info.get('peak_bandwidth_gbs', 1) * 100:.0f} % of peak; its "
+                                              f"{big * big * 2 / 2 ** 20:.0f} MB buffer vs {info['l2_cache_kb'] / 1024:.0f} MB L2)"),
           ("Atomic contention", f"{float(hc[hc['image'] == mri]['largest_bin_fraction'].iloc[0]) * 100:.0f} % of MRI pixels are in one bin; "
                                 "fixed by shared-memory privatization"),
           ("Small images", f"{sizes[0]}² = {sizes[0] ** 2:,} threads ≈ {sizes[0] ** 2 / (info['multiprocessors'] * info['max_threads_per_sm']):.1f}× resident capacity: "
@@ -922,7 +949,7 @@ def build(results, out_path, tests=None):
     footer(s, n)
     notes(s, "To summarise the bottlenecks, in order. First, PCIe transfers dominate end-to-end time for large images; pinned memory "
              "helps, and CUDA streams could overlap copies with computation. Second, the stencil kernels are limited by memory "
-             "instructions rather than arithmetic, which explains why separability helped and tiling did not. Third, atomic "
+             "instructions rather than arithmetic, which is why cutting the number of loads (the separable filter) helped most. Third, atomic "
              "contention in the histogram, which privatization fixed. Fourth, small images do not have enough parallel work, so "
              "launch overhead dominates. In every size we tested, the GPU was still faster end-to-end.")
 
@@ -931,7 +958,7 @@ def build(results, out_path, tests=None):
     title(s, "Conclusion", dark=True)
     stats = [(f"{P['speedup_kernels'].max():.0f}×", "max kernel speed-up"),
              (f"{P['speedup_end_to_end'].max():.0f}×", "max end-to-end speed-up"),
-             ("0", "max |CPU − GPU| error")]
+             (max_err_txt, "max |CPU − GPU| error")]
     for i, (v, lab) in enumerate(stats):
         x = M + i * 4.13
         text(s, x, 1.55, 3.9, 0.95, v, size=48, bold=True, color=MINT, font=HEAD)
@@ -939,7 +966,10 @@ def build(results, out_path, tests=None):
     text(s, M, 3.3, W - 2 * M, 2.9, [
         "• A complete MRI enhancement pipeline: sequential CPU reference and 10 of our own CUDA kernels, bit-identical outputs",
         "• Speed-up grows with image size until the GPU is saturated; for large images data movement, not computation, is the bottleneck",
-        "• Optimizations depend on the architecture: privatization and separability helped, shared-memory tiling did not beat the caches",
+        "• Optimizations depend on the architecture: privatization and the separable filter helped most; " + (
+            f"shared-memory tiling was {abs(rel) * 100:.0f} % faster than the cached global kernel" if rel < -0.02 else
+            f"shared-memory tiling was {rel * 100:.0f} % slower than the cached global kernel" if rel > 0.02 else
+            "shared-memory tiling made little difference"),
         "• Medically: equalization reveals anatomy but amplifies background noise, and stage order changes the edge map",
         "• Next: CUDA streams to overlap transfers across a volume, CLAHE, 3-D processing"], size=16, color=WHITE, spacing=8)
     text(s, M, 6.55, W - 2 * M, 0.4, "Thank you. Questions?  ·  TEAM 12",
