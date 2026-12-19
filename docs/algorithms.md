@@ -37,7 +37,7 @@ out = (uint8)( (255·√m2) / √max(m2) + 0.5 )     (IEEE float32, same operati
 * **Parallel:** stencil per pixel, plus an image-wide **max reduction** (warp shuffle → shared memory → one `atomicMax` per block), then a normalisation map.
 
 ## 5. Pipeline order and noise
-Every stage maps uint8 → uint8, so the order is configurable. HE stretches the frequently occurring dark-background levels, so it amplifies background noise. The project measures *HE → Gaussian → Sobel* against *Gaussian → HE → Sobel* on 3 IXI slices (`order_effect.csv`). On these slices HE → Gaussian left less background variation (std 21–26 vs 26–38) and a higher tissue/background edge ratio (1.6–3.9 vs 1.2–3.9). This is an observation on these slices, not a general rule.
+Every stage maps uint8 → uint8, so the order is configurable. HE stretches the frequently occurring dark-background levels, so it amplifies background noise.
 
 ## Complexity summary
 | Operation | Sequential work | Parallel depth (ideal) |

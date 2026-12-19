@@ -211,7 +211,7 @@ then verify that both produce **identical** images and measure how much faster t
                                           │   D2H copy (once)
                                    edge map / enhanced image
 ```
-Every stage maps `uint8 → uint8`, so the order can be changed. Section 10 compares *HE → Gaussian* with *Gaussian → HE*, because equalization can amplify noise.
+Every stage maps `uint8 → uint8`, so the order can be changed.
 """)
 
 # =============================================================================
@@ -569,34 +569,6 @@ for name, img, _ in samples:
                            os.path.join(FIG_DIR, f"visual_{name}.png"), title=f"GPU pipeline on {name}")
     display(Image(p, width=1100))
 ''')
-md(r"""
-### 10.1 Does the order of the stages matter? (noise amplification)
-Histogram equalization stretches the grey levels that occur most often. In an MRI slice these include the **dark background**, whose low-level noise is spread over many grey levels. HE therefore makes background noise **more visible**, and Sobel then reports that noise as "edges". Smoothing **first** (Gaussian → HE) removes some noise before it is amplified, but the HE then re-stretches whatever noise remains, *after* the smoothing. We measure both orders on every slice:
-* **background std**: residual variation in the air region of the enhanced image (lower = cleaner),
-* **tissue / background edge ratio**: mean Sobel response on tissue divided by that on background (higher = edges concentrated on anatomy).
-
-This is a quantitative comparison for these slices, not a claim that one order is universally optimal.
-""")
-code(r'''
-ALT_ORDER = ("gaussian", "equalize", "sobel")
-order_rows = []
-for name, img, _ in samples:
-    a, _ = enh.run_pipeline(img, DEFAULT_ORDER)
-    b, _ = enh.run_pipeline(img, ALT_ORDER)
-    for r in order_effect_table(img, {"HE > Gaussian > Sobel": a, "Gaussian > HE > Sobel": b}):
-        order_rows.append({"slice": name, **r})
-order_effect = pd.DataFrame(order_rows)
-order_effect.to_csv(os.path.join(RESULTS_DIR, "order_effect.csv"), index=False)
-display(order_effect.round(3))
-display(pd.DataFrame([{"image": "original", **contrast_stats(BASE_IMG)},
-                      {"image": "equalized", **contrast_stats(cpu_outputs["equalize"])}]).round(3))
-p = fig_order_comparison(BASE_IMG, enh.run_pipeline(BASE_IMG, DEFAULT_ORDER)[0],
-                         enh.run_pipeline(BASE_IMG, ALT_ORDER)[0],
-                         "HE > Gaussian > Sobel", "Gaussian > HE > Sobel",
-                         os.path.join(FIG_DIR, "order_comparison.png"))
-display(Image(p, width=950))
-''')
-
 # =============================================================================
 # 11. Benchmarking
 # =============================================================================
@@ -746,7 +718,7 @@ md(r"""
 * The **parallel patterns** covered are scatter with atomics, parallel prefix sum, map, stencil and reduction. The **memory spaces** used are global, shared, constant and registers. Synchronisation uses barriers, atomics and warp shuffles.
 * **Performance:** the speed-up grows with the image size until the GPU is saturated, and is far larger for kernel time than end-to-end. For large images **data movement, not computation, is the bottleneck**, so keeping the whole pipeline on the device is the most important design decision. The cell below prints the measured values for this run.
 * **Optimisations are architecture-dependent.** Shared-memory privatisation gave the largest win (atomic contention). Whether shared-memory tiling of the Gaussian beats the cached global-memory version depends on the GPU's caches (the verdict for this run is in Section 13.2), while the separable algorithm, which needs fewer loads per pixel, wins at large sizes. Measuring, rather than assuming, was essential.
-* **Medical observation:** equalization makes MRI anatomy more visible but also amplifies background noise. The order of denoising and equalization measurably changes the edge map (Sec. 10.1).
+* **Medical observation:** equalization makes MRI anatomy more visible but also amplifies background noise.
 
 **Limitations and future work:** 2-D slices only (whole volumes could use `gridDim.z` or CUDA streams to overlap transfers); global HE only (CLAHE is better suited to MRI); the CPU baseline is single-threaded by design; timings on a shared Colab GPU can vary between sessions.
 """)

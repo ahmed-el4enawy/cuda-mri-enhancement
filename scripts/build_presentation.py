@@ -517,7 +517,7 @@ def build(results, out_path, tests=None):
     text(s, W - M - 3.3, 4.45, 3.3, 0.3, "D2H copy (once)", size=13, bold=True, color=AMBER, align=PP_ALIGN.RIGHT)
     rect(s, M, 5.0, W - 2 * M, 1.5)
     text(s, M + 0.25, 5.12, W - 2 * M - 0.5, 1.3, [
-        "• Every stage maps uint8 → uint8, so the order is configurable (we also test Gaussian → HE → Sobel)",
+        "• Every stage maps uint8 → uint8, so the order is configurable",
         "• Intermediates never leave the GPU: 2 PCIe transfers instead of 6",
         "• The same pipeline is implemented sequentially (CPU) and in parallel (10 CUDA kernels)"], size=15, spacing=5)
     footer(s, n)
@@ -750,11 +750,7 @@ def build(results, out_path, tests=None):
         badge(s, px_ + 0.16, y_ + 0.14, b_, size=12, d=0.36)
         text(s, px_ + 0.65, y_ + 0.16, W - M - px_ - 0.8, 0.35, h1, size=15, bold=True)
         text(s, px_ + 0.18, y_ + 0.55, W - M - px_ - 0.36, 0.6, body, size=12, color=INK2)
-    oe = rd("order_effect")
-    a = oe[oe["order"].str.startswith("HE")]
-    b = oe[oe["order"].str.startswith("Gaussian")]
-    takeaway(s, 5.95, f"HE stretches contrast but also amplifies background noise. Background noise (std, lower is better): "
-                      f"HE→Gauss {a['enhanced_background_std'].mean():.1f} vs Gauss→HE {b['enhanced_background_std'].mean():.1f} (mean of 3 slices).")
+    takeaway(s, 5.95, "HE stretches contrast but also amplifies the noise in the black background; Gaussian smoothing and Sobel edge detection follow.")
     footer(s, n)
     notes(s, "These are real outputs from the GPU: the original slice and its histogram, the equalized image and its flattened "
              "histogram, the Gaussian-denoised image, the Sobel edge map, and the final pipeline output. Equalization makes the "
@@ -971,7 +967,7 @@ def build(results, out_path, tests=None):
             f"shared-memory tiling was {abs(rel) * 100:.0f} % faster than the cached global kernel" if rel < -0.02 else
             f"shared-memory tiling was {rel * 100:.0f} % slower than the cached global kernel" if rel > 0.02 else
             "shared-memory tiling made little difference"),
-        "• Medically: equalization reveals anatomy but amplifies background noise, and stage order changes the edge map",
+        "• Medically: equalization reveals anatomy but amplifies background noise",
         "• Next: CUDA streams to overlap transfers across a volume, CLAHE, 3-D processing"], size=16, color=WHITE, spacing=8)
     text(s, M, 6.55, W - 2 * M, 0.4, "Thank you  ·  TEAM 12",
          size=12, color=MINT)
