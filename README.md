@@ -37,7 +37,7 @@ Both produce **bit-identical** output: every stage uses integer arithmetic, exce
 | Google Colab notebook (already executed on a Colab T4) | [submission/Team12_CUDA_MRI_Enhancement.ipynb](submission/Team12_CUDA_MRI_Enhancement.ipynb) |
 | 10-minute presentation (.pptx + .pdf) | [submission/](submission/) |
 | Measured results and figures | [benchmarks/results/colab_t4/](benchmarks/results/colab_t4/) (Google Colab, Tesla T4) |
-| Project status and submission checklist | [FINAL_PROJECT_STATUS.md](FINAL_PROJECT_STATUS.md) |
+| Project status and verification | [docs/project_status.md](docs/project_status.md) |
 
 ## Technologies
 
@@ -77,7 +77,7 @@ The GPU pipeline uploads once, runs all kernels on device-resident buffers and d
 
 ## Testing
 
-`433` pytest cases pass (run on a local CUDA workstation; not re-run on Colab) (CPU vs independent NumPy/SciPy references; every kernel, variant and block shape vs CPU on 13 image types, including 1×1, non-square, non-multiples of the block size, constant, low/high-contrast, noisy and sharp-step images, plus a real IXI slice). See [tests/](tests/).
+433 pytest cases pass (run on a local CUDA workstation, not on Colab). They compare the CPU code with independent NumPy/SciPy references, and every kernel, variant and block shape with the CPU on 13 image types: 1×1, non-square, sizes that are not multiples of the block size, constant, low/high-contrast, noisy and sharp-step images, plus a real IXI slice. See [tests/](tests/).
 
 ## Results
 
@@ -103,8 +103,7 @@ src/mri_enhance/        config, data (IXI streaming), cpu_reference, gpu_backend
 tests/                  pytest suite (CPU reference + CUDA)
 benchmarks/             run_benchmarks.py, results/colab_t4/ (CSV, JSON, figures, discussion)
 submission/             FILES TO HAND IN: executed Colab notebook, presentation (.pptx + .pdf)
-docs/                   architecture, algorithms, CUDA implementation, optimisation & results,
-                        methodology, task tracker
+docs/                   documentation (start with docs/README.md)
 scripts/                build_notebook.py, build_presentation.py, setup/run scripts
 data/                   README (dataset), samples/ (3 extracted 8-bit slices + metadata)
 ```
