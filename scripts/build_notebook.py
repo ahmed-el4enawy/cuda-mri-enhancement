@@ -1,5 +1,5 @@
 """
-build_notebook.py - assemble notebooks/Team12_CUDA_MRI_Enhancement.ipynb.
+build_notebook.py - assemble build/Team12_CUDA_MRI_Enhancement_unexecuted.ipynb.
 
 The notebook must be self-contained (Colab cannot see this repository), but
 we do not want two diverging copies of the code. This script therefore
@@ -22,7 +22,7 @@ import nbformat as nbf
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src", "mri_enhance")
-OUT = os.path.join(ROOT, "notebooks", "Team12_CUDA_MRI_Enhancement.ipynb")
+OUT = os.path.join(ROOT, "build", "Team12_CUDA_MRI_Enhancement_unexecuted.ipynb")
 
 cells = []
 

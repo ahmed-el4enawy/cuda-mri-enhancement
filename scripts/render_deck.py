@@ -1,7 +1,7 @@
 """
 render_deck.py - export a .pptx to a PDF placed next to it.
 
-    python scripts/render_deck.py presentation/Team12_CUDA_MRI_Enhancement_Presentation.pptx
+    python scripts/render_deck.py submission/Team12_CUDA_MRI_Enhancement_Presentation.pptx
 
 1. If Microsoft PowerPoint (Windows, via COM) or LibreOffice (`soffice`) is installed,
    the PDF is exported by that application (exact rendering).

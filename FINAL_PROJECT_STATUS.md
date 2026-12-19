@@ -29,8 +29,8 @@ All deliverables are implemented and **executed and verified on Google Colab** (
 | Host pipeline, PyCUDA backend | same files | Verified on Colab T4 (PyCUDA + NVCC 13.0) |
 | Kernel configuration, algorithm explanation | notebook §§4–9, `docs/cuda_implementation.md`, `docs/algorithms.md` | Verified |
 | Timing analysis, figures, tables, speed-up discussion | `benchmarks/results/colab_t4/` (Colab) | Verified (measured) |
-| Colab notebook ("Team 12 – …") | `notebooks/Team12_CUDA_MRI_Enhancement.ipynb` | Verified: executed on Colab T4 (`notebooks/executed/…_T4_Colab.ipynb`, 43/43 cells, 0 errors, 308/308 comparisons exact) |
-| 10-minute presentation ("TEAM 12 – …") | `presentation/Team12_CUDA_MRI_Enhancement_Presentation.pptx` and `.pdf` | Verified (17 slides, schema-validated, rendered via LibreOffice, notes ≈ 9.1 min, numbers from the Colab T4 run) |
+| Colab notebook ("Team 12 – …") | `submission/Team12_CUDA_MRI_Enhancement.ipynb` | Verified: executed on Colab T4 ( 43/43 cells, 0 errors, 308/308 comparisons exact) |
+| 10-minute presentation ("TEAM 12 – …") | `submission/Team12_CUDA_MRI_Enhancement_Presentation.pptx` and `.pdf` | Verified (17 slides, schema-validated, rendered via LibreOffice, notes ≈ 9.1 min, numbers from the Colab T4 run) |
 | Q&A preparation, task tracker, docs | `docs/` | Verified |
 
 ## 4. Test results (latest run, 2026-12-16, in a freshly built virtual environment)
@@ -53,8 +53,8 @@ Other measured results:
 * Transfers are 69–79 % of end-to-end time at ≥ 1024².
 
 ## 6. Remaining tasks (team)
-1. Rehearse the 10-minute talk (`presentation/speaker_notes.md`, Q&A in `docs/qa_preparation.md`).
-2. Submit on Classroom: the executed Colab notebook (`notebooks/executed/Team12_CUDA_MRI_Enhancement_executed_T4_Colab.ipynb`, or a shared Colab link to it) and the presentation (`.pptx`; the `.pdf` is the same deck).
+1. Rehearse the 10-minute talk (`submission/speaker_notes.md`, Q&A in `docs/qa_preparation.md`).
+2. Submit on Classroom: the executed Colab notebook (`submission/Team12_CUDA_MRI_Enhancement.ipynb`, or a shared Colab link to it) and the presentation (`.pptx`; the `.pdf` is the same deck).
 3. Make sure the project title is in the course Google Sheet (it was due 5 December).
 
 ## 7. Pre-submission review (2026-12-16)
@@ -64,8 +64,8 @@ Other measured results:
 * Rebuilt and re-executed the notebook after these changes.
 * Presentation review: removed an unmeasured "about 100×" claim, replaced the averaged transfer share with the measured 67–72 % range, relabelled the correctness card to what the 51 comparisons cover, fixed a text overflow on slide 15, and rebuilt the deck (schema validation passed; speaker notes ≈ 8.7 min). No PowerPoint or LibreOffice was available, so slides were checked from their content and geometry, not by eye: open the deck once in PowerPoint before presenting.
 * Presentation redesign (2026-12-17): cream/teal theme with dark cover and conclusion, white cards, section breadcrumb tags that follow the 9 required presentation topics, key-message bar, chart cards. Rebuilt with `python scripts/build_presentation.py --tests 433` (the build now stops with an error if the test count cannot be determined, instead of printing 0).
-* Correction found in the final deck review: the pipeline launches **6 kernels + 2 memsets** (default shared-memory Gaussian), not 10; the library has 10 kernels in total. Fixed in the deck, docs, generated text and notebook source. In `SUMMARY.md` and in the two executed notebooks only these sentences (and the one static conclusion sentence about shared-memory tiling, which depended on the GPU) were patched; no measured value changed.
-* Deck now has 17 slides (agenda added) and ships as `.pptx` + `.pdf` in `presentation/` (PDF exported by LibreOffice).
+* Correction found in the final deck review: the pipeline launches **6 kernels + 2 memsets** (default shared-memory Gaussian), not 10; the library has 10 kernels in total. Fixed in the deck, docs, generated text and notebook source. In the executed notebook only these sentences (and the one static conclusion sentence about shared-memory tiling, which depended on the GPU) were patched; no measured value changed.
+* Deck now has 17 slides (agenda added) and ships as `.pptx` + `.pdf` in `submission/` (PDF exported by LibreOffice).
 * The executed notebook regenerates its own benchmark run, and `benchmarks/results/colab_t4/` is that run's output, which the README and deck quote.
 
 ## 8. Known limitations
@@ -121,3 +121,7 @@ Fast-forward pushes to `origin/main`, confirmed by git. The first push was `f922
 
 ## 13. Colab-only reporting (2026-12-19)
 By decision of the team, all reported results come from the Colab T4 run. The separate local RTX 4060 results (`benchmarks/results/rtx4060_local/`) and its executed notebook were removed from the working tree (they remain in git history). Sections above that mention the RTX 4060 refer only to where the tests were run.
+
+
+## 14. Folder layout (2026-12-19)
+Files to hand in are in `submission/` (see `submission/README.md`). The unexecuted notebook is generated into the git-ignored `build/` by `python scripts/build_notebook.py`; it is no longer tracked.

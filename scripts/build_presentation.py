@@ -1000,7 +1000,7 @@ def build(results, out_path, tests=None):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default=os.path.join(ROOT, "benchmarks", "results", "colab_t4"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "presentation", "Team12_CUDA_MRI_Enhancement_Presentation.pptx"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "submission", "Team12_CUDA_MRI_Enhancement_Presentation.pptx"))
     ap.add_argument("--tests", type=int, default=None,
                     help="number of passing tests to show (default: run pytest and count)")
     a = ap.parse_args()

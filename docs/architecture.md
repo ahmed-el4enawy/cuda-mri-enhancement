@@ -18,8 +18,8 @@
                          │ plots.py          figures generated from result tables          │
                          └─────────────────────────────────────────────────────────────────┘
         tests/ (pytest) ─┘          benchmarks/run_benchmarks.py ─► results/<gpu>/*.csv, figures, SUMMARY.md
- scripts/build_notebook.py ─► notebooks/Team12_CUDA_MRI_Enhancement.ipynb (inlines src/ + kernels)
- scripts/build_presentation.py ─► presentation/*.pptx (reads results/<gpu>/)
+ scripts/build_notebook.py ─► build/*.ipynb (inlines src/ + kernels); the executed copy is in submission/
+ scripts/build_presentation.py ─► submission/*.pptx + .pdf (reads benchmarks/results/<run>/)
 ```
 
 ## Design decisions

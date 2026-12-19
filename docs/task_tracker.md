@@ -13,8 +13,8 @@ The work is split into five workstreams, one owner each. Status meanings: **Veri
 | 7 | Test suite and validation | Mohamed El Sayed Abdelaziz El Sayed | High | 2–6 | Verified | 433 passed (`pytest tests`) |
 | 8 | Benchmarks: timing, block sweep, contention, transfers | Mohamed El Sayed Abdelaziz El Sayed | High | 6 | Verified | `benchmarks/results/colab_t4/*.csv` |
 | 9 | Figures and generated analysis | Mohamed El Sayed Abdelaziz El Sayed | Medium | 8 | Verified | `figures/*.png`, `SUMMARY.md` |
-| 10 | Colab notebook (generated from src) | Abdullah Mohamed Khalifa Mansour | High | 2–9 | Verified on Colab T4 and locally | `notebooks/executed/…_T4_Colab.ipynb` (43/43 cells, 0 errors) |
-| 11 | Presentation + speaker notes + Q&A preparation | Abdullah Mohamed Khalifa Mansour | High | 8–9 | Verified (17 slides, .pptx + .pdf, ~9.1 min of notes) | `presentation/`, `docs/qa_preparation.md` |
+| 10 | Colab notebook (generated from src) | Abdullah Mohamed Khalifa Mansour | High | 2–9 | Verified on Colab T4 and locally | `submission/Team12_CUDA_MRI_Enhancement.ipynb` (43/43 cells, 0 errors) |
+| 11 | Presentation + speaker notes + Q&A preparation | Abdullah Mohamed Khalifa Mansour | High | 8–9 | Verified (17 slides, .pptx + .pdf, ~9.1 min of notes) | `submission/`, `docs/qa_preparation.md` |
 | 12 | Documentation (README, docs/) | All | Medium | all | Verified | `README.md`, `docs/` |
 | 13 | Run the notebook on Colab GPU, download results, rebuild deck | All | High | 10 | Verified | `benchmarks/results/colab_t4/` |
 | 14 | Rehearse the 10-minute talk | All | High | 11 | **Pending** | – |

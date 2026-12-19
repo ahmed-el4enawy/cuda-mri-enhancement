@@ -34,9 +34,9 @@ Both produce **bit-identical** output: every stage uses integer arithmetic, exce
 
 | Deliverable | Path |
 |---|---|
-| Google Colab notebook (submission) | [notebooks/Team12_CUDA_MRI_Enhancement.ipynb](notebooks/Team12_CUDA_MRI_Enhancement.ipynb) |
-| Notebook executed end-to-end on Google Colab (Tesla T4) | [notebooks/executed/](notebooks/executed/) |
-| 10-minute presentation (.pptx + .pdf) + speaker notes | [presentation/](presentation/) |
+| Google Colab notebook (already executed on a Colab T4) | [submission/Team12_CUDA_MRI_Enhancement.ipynb](submission/Team12_CUDA_MRI_Enhancement.ipynb) |
+| 10-minute presentation (.pptx + .pdf) | [submission/](submission/) |
+| Speaker notes | [submission/speaker_notes.md](submission/speaker_notes.md) |
 | Measured results and figures | [benchmarks/results/colab_t4/](benchmarks/results/colab_t4/) (Google Colab, Tesla T4) |
 | Project status and submission checklist | [FINAL_PROJECT_STATUS.md](FINAL_PROJECT_STATUS.md) |
 
@@ -51,7 +51,7 @@ Python 3.10+, NumPy, Numba (sequential CPU), CUDA C (kernels), PyCUDA / CuPy (ho
 ## Running
 
 ### Google Colab (submission environment)
-1. Upload `notebooks/Team12_CUDA_MRI_Enhancement.ipynb` to Colab.
+1. Upload `submission/Team12_CUDA_MRI_Enhancement.ipynb` to Colab.
 2. `Runtime → Change runtime type → GPU` (T4 is fine).
 3. `Runtime → Run all`. The first cell installs PyCUDA (~1–2 min). The notebook downloads the IXI subset, validates CPU = GPU, runs all benchmarks, draws all figures and zips `results/` for download.
 
@@ -84,7 +84,7 @@ The GPU pipeline uploads once, runs all kernels on device-resident buffers and d
 
 Measured by the notebook / `benchmarks/run_benchmarks.py` (medians; GPU 50 runs, CPU 7 runs; CPU = one core, sequential). Every GPU output equals the CPU output exactly.
 
-**All results come from Google Colab: Tesla T4, PyCUDA + NVCC 13.0**, 2 vCPU Xeon @ 2.0 GHz, 308/308 comparisons exact. Full results: [benchmarks/results/colab_t4/](benchmarks/results/colab_t4/), executed notebook: [notebooks/executed/](notebooks/executed/).
+**All results come from Google Colab: Tesla T4, PyCUDA + NVCC 13.0**, 2 vCPU Xeon @ 2.0 GHz, 308/308 comparisons exact. Full results: [benchmarks/results/colab_t4/](benchmarks/results/colab_t4/), executed notebook: [submission/](submission/).
 
 | Image | CPU pipeline | GPU kernels | GPU end-to-end | Speed-up (kernels) | Speed-up (end-to-end) | Transfers share |
 |---|---|---|---|---|---|---|
@@ -95,16 +95,15 @@ Measured by the notebook / `benchmarks/run_benchmarks.py` (medians; GPU 50 runs,
 
 Key findings: (1) for large images **PCIe transfers dominate** the GPU end-to-end time (69–79 % at ≥ 1024²); (2) shared-memory **privatization** made the histogram 15× faster by removing atomic contention on the MRI background; (3) the **separable** Gaussian was the fastest variant at ≥ 1024²; (4) **shared-memory tiling** was 3–13 % *faster* than the cached global kernel on the T4 (whether it helps depends on the GPU's cache; see [docs/optimization_and_results.md](docs/optimization_and_results.md)); (5) 256-thread blocks (32×8, 16×16) were best.
 
-Sub-millisecond timings vary by roughly ±10–20 % between runs (Colab GPUs are shared). The notebook regenerates every number and its discussion from its own run. The presentation in [presentation/](presentation/) (`.pptx` and `.pdf`) shows the Colab T4 run.
+Sub-millisecond timings vary by roughly ±10–20 % between runs (Colab GPUs are shared). The notebook regenerates every number and its discussion from its own run. The presentation in [submission/](submission/) (`.pptx` and `.pdf`) shows the Colab T4 run.
 
 ## Repository structure
 ```
 src/mri_enhance/        config, data (IXI streaming), cpu_reference, gpu_backend, cuda_pipeline,
                         kernels/*.cu, metrics, validation, benchmark, analysis, plots
 tests/                  pytest suite (CPU reference + CUDA)
-benchmarks/             run_benchmarks.py, results/<gpu>/ (CSV, JSON, figures, SUMMARY.md)
-notebooks/              Colab notebook (+ executed copy)
-presentation/           .pptx, speaker_notes.md
+benchmarks/             run_benchmarks.py, results/colab_t4/ (CSV, JSON, figures, discussion)
+submission/             FILES TO HAND IN: executed Colab notebook, presentation (.pptx + .pdf), speaker notes
 docs/                   architecture, algorithms, CUDA implementation, optimisation & results,
                         methodology, Q&A preparation, task tracker
 scripts/                build_notebook.py, build_presentation.py, setup/run scripts

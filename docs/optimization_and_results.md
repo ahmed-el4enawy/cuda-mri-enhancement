@@ -1,6 +1,6 @@
 # Optimisation and results
 
-All numbers come from the Google Colab run (Tesla T4, PyCUDA + NVCC 13.0, one Xeon @ 2.0 GHz thread as the sequential baseline; median of 50 GPU / 7 CPU runs, 3 CPU runs at 4096²). Raw tables and figures: `benchmarks/results/colab_t4/`. The executed notebook is in `notebooks/executed/`. The notebook regenerates the same tables and its own discussion text on every run.
+All numbers come from the Google Colab run (Tesla T4, PyCUDA + NVCC 13.0, one Xeon @ 2.0 GHz thread as the sequential baseline; median of 50 GPU / 7 CPU runs, 3 CPU runs at 4096²). Raw tables and figures: `benchmarks/results/colab_t4/`. The executed notebook is `submission/Team12_CUDA_MRI_Enhancement.ipynb`. The notebook regenerates the same tables and its own discussion text on every run.
 
 Platform: 40 SMs, 4 MB L2, 320 GB/s nominal peak, 1024 threads/SM. 308/308 CPU-vs-GPU comparisons were bit-exact.
 
