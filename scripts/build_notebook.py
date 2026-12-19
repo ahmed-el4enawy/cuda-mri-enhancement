@@ -736,28 +736,6 @@ with open(os.path.join(RESULTS_DIR, "discussion.md"), "w", encoding="utf-8") as 
 display(Markdown(discussion))
 ''')
 
-md(r"""
-### 13.3 Course concepts → where they are demonstrated
-| Course concept | Implementation (file / kernel) | Experiment / evidence |
-|---|---|---|
-| Sequential vs parallel | `cpu_reference.py` (Numba, 1 thread) vs `kernels/*.cu` | Sec. 11.1–11.2, Fig. 1–2, 7 |
-| CUDA programming model | `__global__` kernels, `CudaEnhancer.*_dev` launches | launch-plan table, Sec. 7.6 |
-| 2-D indexing | `x = blockIdx.x*blockDim.x+threadIdx.x` in `gaussian.cu`, `sobel.cu` | non-square / non-multiple sizes exact (Sec. 9) |
-| Global memory | `gaussian5x5_global`, `histogram_global_atomic` | baselines in Fig. 3, 8 |
-| Shared memory | `gaussian5x5_shared` tile, privatised histogram, scan buffers, LUT copy | Fig. 3, 8 |
-| Constant memory | `c_gauss2d`, `c_gauss1d` (broadcast weights) | – |
-| Synchronisation | `__syncthreads()` after tile load / scan step / histogram init and merge; atomics | exact results, determinism test |
-| Memory locality and reuse | 5×5 neighbourhood reuse (tile vs L1 cache) | shared vs global analysis (13.2) |
-| Coalescing | `threadIdx.x` → consecutive columns; linearised tile load | 8×8 vs 32×8 block sweep (Fig. 4) |
-| Warps / SIMT | warp-shuffle max reduction in `sobel_magnitude`; whole-warp block sizes | Sobel kernel, block-size guard |
-| Occupancy | registers + shared memory → resident blocks/SM | occupancy table (Sec. 8), Fig. 4 |
-| Thread granularity / coarsening | 1 thread/pixel (stencils) vs grid-stride loop (histogram) | Fig. 8 |
-| Parallel patterns | scatter + atomics, prefix sum, map, stencil, reduction | one kernel each |
-| Performance analysis | CUDA events, medians, effective bandwidth | Sec. 11, findings 13.1 |
-| Scalability | 256² → 4096² | Fig. 1, 2, 6 |
-| Bottleneck analysis | kernel vs transfer breakdown, pinned memory, L2 capacity | Fig. 5, 9 |
-""")
-
 # =============================================================================
 # 14. Conclusion
 # =============================================================================
