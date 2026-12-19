@@ -150,13 +150,13 @@ SECTION_TAGS = {
     "Sequential CPU implementation": "SEQUENTIAL METHOD",
     "CUDA implementation: one thread per pixel": "CUDA METHOD",
     "Kernel configuration and memory model": "KERNEL CONFIGURATION",
-    "Optimization techniques": "CUDA METHOD  ·  OPTIMISATION",
+    "Optimization techniques": "CUDA METHOD  ·  OPTIMIZATION",
     "Experimental setup and correctness": "EXPERIMENTS",
     "Visual results on a real MRI slice": "RESULTS",
     "Results: CPU vs GPU execution time": "RESULTS",
     "Speed-up, scalability and where the GPU time goes": "ANALYSIS",
     "Optimization results: what helped most": "ANALYSIS",
-    "Bottlenecks and technical discussion": "ANALYSIS",
+    "Bottlenecks": "ANALYSIS",
     "Conclusion": "CONCLUSION",
 }
 
@@ -892,7 +892,7 @@ def build(results, out_path, tests=None):
     rel = g(mid, "CUDA shared") / g(mid, "CUDA global") - 1
     take = [("Privatized histogram", f"{h[(mri, 'global_atomic')] / h[(mri, 'shared_privatized')]:.0f}× faster", TEAL),
             ("Separable Gaussian", f"{g(mid, 'CUDA global') / g(mid, 'CUDA separable'):.2f}× vs global at {mid}²", TEAL),
-            ("Shared-memory tiles", f"{abs(rel) * 100:.0f} % {'slower' if rel > 0 else 'faster'} than global", AMBER if rel > 0 else TEAL)]
+            ("Shared-memory tiles", f"{abs(rel) * 100:.0f} % {'slower' if rel > 0 else 'faster'} here, no reliable gain", SLATE)]
     for i, (h1, v, col) in enumerate(take):
         x = M + i * 4.115
         rect(s, x, 5.65, 3.87, 0.95)
@@ -924,15 +924,14 @@ def build(results, out_path, tests=None):
 
     # ---------------------------------------------------------- 15. bottlenecks
     s = new()
-    title(s, "Bottlenecks and technical discussion", "Measured, not assumed")
+    title(s, "Bottlenecks", "What limits the speed-up (measured)")
     bt = [("PCIe transfers", f"{P.loc[[x for x in sizes if x >= 1024], 'transfer_fraction'].min() * 100:.0f}–{P.loc[[x for x in sizes if x >= 1024], 'transfer_fraction'].max() * 100:.0f} % of GPU end-to-end time for ≥ 1024²; "
                              f"pinned memory: {tr[(tr['size'] == big) & (tr['host_memory'] == 'pageable') & (tr['direction'] == 'H2D')]['bandwidth_gbs'].iloc[0]:.1f} → "
                              f"{tr[(tr['size'] == big) & (tr['host_memory'] == 'pinned') & (tr['direction'] == 'H2D')]['bandwidth_gbs'].iloc[0]:.1f} GB/s"),
-          ("Memory instructions, not FLOPs", f"Gaussian global uses {ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA global')]['effective_bw_gbs'].iloc[0]:.0f} of "
-                                              f"~{info.get('peak_bandwidth_gbs', 0):.0f} GB/s (load-issue bound); separable reaches "
+          ("Stencil memory traffic", f"Gaussian global uses only {ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA global')]['effective_bw_gbs'].iloc[0]:.0f} of "
+                                              f"~{info.get('peak_bandwidth_gbs', 0):.0f} GB/s; separable reaches "
                                               f"{ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA separable')]['effective_bw_gbs'].iloc[0]:.0f} GB/s "
-                                              f"({ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA separable')]['effective_bw_gbs'].iloc[0] / info.get('peak_bandwidth_gbs', 1) * 100:.0f} % of peak; its "
-                                              f"{big * big * 2 / 2 ** 20:.0f} MB buffer vs {info['l2_cache_kb'] / 1024:.0f} MB L2)"),
+                                              f"({ops[(ops['size'] == big) & (ops['implementation'] == 'CUDA separable')]['effective_bw_gbs'].iloc[0] / info.get('peak_bandwidth_gbs', 1) * 100:.0f} % of peak)"),
           ("Atomic contention", f"{float(hc[hc['image'] == mri]['largest_bin_fraction'].iloc[0]) * 100:.0f} % of MRI pixels are in one bin; "
                                 "fixed by shared-memory privatization"),
           ("Small images", f"{sizes[0]}² = {sizes[0] ** 2:,} threads ≈ {sizes[0] ** 2 / (info['multiprocessors'] * info['max_threads_per_sm']):.1f}× resident capacity: "
@@ -964,9 +963,7 @@ def build(results, out_path, tests=None):
         "• A complete MRI enhancement pipeline: sequential CPU reference and 10 of our own CUDA kernels, bit-identical outputs",
         "• Speed-up grows with image size until the GPU is saturated; for large images data movement, not computation, is the bottleneck",
         "• Optimizations depend on the architecture: privatization and the separable filter helped most; " + (
-            f"shared-memory tiling was {abs(rel) * 100:.0f} % faster than the cached global kernel" if rel < -0.02 else
-            f"shared-memory tiling was {rel * 100:.0f} % slower than the cached global kernel" if rel > 0.02 else
-            "shared-memory tiling made little difference"),
+            "shared-memory tiling gave no reliable gain over the cached global kernel"),
         "• Medically: equalization reveals anatomy but amplifies background noise",
         "• Next: CUDA streams to overlap transfers across a volume, CLAHE, 3-D processing"], size=16, color=WHITE, spacing=8)
     text(s, M, 6.55, W - 2 * M, 0.4, "Thank you  ·  TEAM 12",
