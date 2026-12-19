@@ -36,7 +36,6 @@ Both produce **bit-identical** output: every stage uses integer arithmetic, exce
 |---|---|
 | Google Colab notebook (already executed on a Colab T4) | [submission/Team12_CUDA_MRI_Enhancement.ipynb](submission/Team12_CUDA_MRI_Enhancement.ipynb) |
 | 10-minute presentation (.pptx + .pdf) | [submission/](submission/) |
-| Speaker notes | [submission/speaker_notes.md](submission/speaker_notes.md) |
 | Measured results and figures | [benchmarks/results/colab_t4/](benchmarks/results/colab_t4/) (Google Colab, Tesla T4) |
 | Project status and submission checklist | [FINAL_PROJECT_STATUS.md](FINAL_PROJECT_STATUS.md) |
 
@@ -103,9 +102,9 @@ src/mri_enhance/        config, data (IXI streaming), cpu_reference, gpu_backend
                         kernels/*.cu, metrics, validation, benchmark, analysis, plots
 tests/                  pytest suite (CPU reference + CUDA)
 benchmarks/             run_benchmarks.py, results/colab_t4/ (CSV, JSON, figures, discussion)
-submission/             FILES TO HAND IN: executed Colab notebook, presentation (.pptx + .pdf), speaker notes
+submission/             FILES TO HAND IN: executed Colab notebook, presentation (.pptx + .pdf)
 docs/                   architecture, algorithms, CUDA implementation, optimisation & results,
-                        methodology, Q&A preparation, task tracker
+                        methodology, task tracker
 scripts/                build_notebook.py, build_presentation.py, setup/run scripts
 data/                   README (dataset), samples/ (3 extracted 8-bit slices + metadata)
 ```

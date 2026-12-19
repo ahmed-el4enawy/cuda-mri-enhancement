@@ -14,9 +14,8 @@ The work is split into five workstreams, one owner each. Status meanings: **Veri
 | 8 | Benchmarks: timing, block sweep, contention, transfers | Mohamed El Sayed Abdelaziz El Sayed | High | 6 | Verified | `benchmarks/results/colab_t4/*.csv` |
 | 9 | Figures and generated analysis | Mohamed El Sayed Abdelaziz El Sayed | Medium | 8 | Verified | `figures/*.png`, `SUMMARY.md` |
 | 10 | Colab notebook (generated from src) | Abdullah Mohamed Khalifa Mansour | High | 2–9 | Verified on Colab T4 and locally | `submission/Team12_CUDA_MRI_Enhancement.ipynb` (43/43 cells, 0 errors) |
-| 11 | Presentation + speaker notes + Q&A preparation | Abdullah Mohamed Khalifa Mansour | High | 8–9 | Verified (17 slides, .pptx + .pdf, ~9.1 min of notes) | `submission/`, `docs/qa_preparation.md` |
+| 11 | Presentation (.pptx + .pdf) | Abdullah Mohamed Khalifa Mansour | High | 8–9 | Verified (17 slides, .pptx + .pdf) | `submission/` |
 | 12 | Documentation (README, docs/) | All | Medium | all | Verified | `README.md`, `docs/` |
 | 13 | Run the notebook on Colab GPU, download results, rebuild deck | All | High | 10 | Verified | `benchmarks/results/colab_t4/` |
-| 14 | Rehearse the 10-minute talk | All | High | 11 | **Pending** | – |
 
 The owner assignment matches the role table in the notebook. Change it there and here together if the team divides the work differently.

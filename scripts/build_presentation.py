@@ -199,7 +199,8 @@ def background(slide, color):
 
 
 def notes(slide, t):
-    slide.notes_slide.notes_text_frame.text = t
+    """Speaker notes are intentionally not written into the deck."""
+    return None
 
 
 def table(slide, x, y, w, df, col_w=None, size=12, header_fill=INK, row_h=0.32, name=None, bold_first=False):
@@ -972,7 +973,7 @@ def build(results, out_path, tests=None):
             "shared-memory tiling made little difference"),
         "• Medically: equalization reveals anatomy but amplifies background noise, and stage order changes the edge map",
         "• Next: CUDA streams to overlap transfers across a volume, CLAHE, 3-D processing"], size=16, color=WHITE, spacing=8)
-    text(s, M, 6.55, W - 2 * M, 0.4, "Thank you. Questions?  ·  TEAM 12",
+    text(s, M, 6.55, W - 2 * M, 0.4, "Thank you  ·  TEAM 12",
          size=12, color=MINT)
     notes(s, "To conclude: we built the full pipeline twice and the outputs match exactly. The GPU gives large speed-ups once the "
              "image is big enough, and the remaining cost is mainly data movement. Not every textbook optimization pays off on a "
@@ -981,19 +982,6 @@ def build(results, out_path, tests=None):
 
     assert n == 17, f'expected 17 slides, built {n}: update the agenda slide references'
     prs.save(out_path)
-    # Speaker notes as a separate document for rehearsal.
-    lines = ["# TEAM 12 – Speaker notes (10-minute presentation)\n",
-             f"Generated from `{os.path.basename(out_path)}`; numbers come from `{os.path.relpath(results, ROOT).replace(os.sep, '/')}`.\n"]
-    total = 0
-    for i, sl in enumerate(prs.slides, 1):
-        ttl = next((sh.text_frame.text for sh in sl.shapes if sh.name == "Title"), f"Slide {i}")
-        note = sl.notes_slide.notes_text_frame.text
-        words = len(note.split())
-        total += words
-        lines.append(f"## Slide {i}: {ttl}\n\n*~{words / 140 * 60:.0f} s*\n\n{note}\n")
-    lines.insert(2, f"Total: {total} words, about {total / 140:.1f} minutes at 140 words per minute.\n")
-    with open(os.path.join(os.path.dirname(out_path), "speaker_notes.md"), "w", encoding="utf-8") as f:
-        f.write("\n".join(lines))
     return n
 
 
