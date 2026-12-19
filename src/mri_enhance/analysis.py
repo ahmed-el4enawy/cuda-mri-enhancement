@@ -4,7 +4,7 @@ analysis.py - evidence-based discussion generated from the measured tables.
 The explanation of each effect (caches, coalescing, occupancy, contention,
 PCIe) is fixed text, but every number and every "faster/slower" verdict is
 computed from the benchmark DataFrames of the current run. The discussion
-therefore stays correct on any GPU (local RTX, Colab T4, ...), including runs
+therefore stays correct on any GPU (Colab T4, ...), including runs
 where an optimisation turns out NOT to help.
 """
 

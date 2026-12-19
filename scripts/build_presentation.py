@@ -2,7 +2,7 @@
 build_presentation.py - generate the Team 12 10-minute presentation (.pptx)
 from MEASURED benchmark results.
 
-    python scripts/build_presentation.py                       # uses benchmarks/results/rtx4060_local
+    python scripts/build_presentation.py                       # uses benchmarks/results/colab_t4
     python scripts/build_presentation.py --results results_dir # e.g. results downloaded from Colab
 
 Every number on the slides is read from the CSV/JSON files of the chosen
@@ -999,7 +999,7 @@ def build(results, out_path, tests=None):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--results", default=os.path.join(ROOT, "benchmarks", "results", "rtx4060_local"))
+    ap.add_argument("--results", default=os.path.join(ROOT, "benchmarks", "results", "colab_t4"))
     ap.add_argument("--out", default=os.path.join(ROOT, "presentation", "Team12_CUDA_MRI_Enhancement_Presentation.pptx"))
     ap.add_argument("--tests", type=int, default=None,
                     help="number of passing tests to show (default: run pytest and count)")
